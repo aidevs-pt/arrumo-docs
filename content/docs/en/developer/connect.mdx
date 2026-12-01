@@ -19,6 +19,10 @@ Arrumo installs `arrumo-workspaces` beside the app. It serves the command line, 
 - Without a database path, the program uses the app's own database. Open Arrumo once first so that database exists.
 - Videos are made by the app's workers. When your agent queues, resumes or reviews a run with Arrumo closed, the program opens it and waits until it is ready.
 
+## Set up your agent
+
+**Settings › Agent › Connect your agent** sets up Claude Code or Codex in one click. It installs the Arrumo skill and adds the MCP server below, and shows what it will change first. It never replaces an `arrumo` skill or server it didn't add without asking, and **Remove** takes out only what it added. For any other agent, **Copy prompt** gives instructions you can paste into its chat. Arrumo's own production runs can't use the program, so an agent Arrumo runs never reviews its own work.
+
 ## MCP
 
 Add a stdio MCP server that runs the program with `mcp`. Use the full path from Settings on macOS and Windows.

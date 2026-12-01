@@ -8,9 +8,17 @@ Arrumo incluye una skill para agentes, [`skills/arrumo/SKILL.md`](https://github
 
 ## Instálala
 
-1. [Conecta el agente al servidor MCP de Arrumo](connect.mdx).
-2. Copia la carpeta `skills/arrumo` en la carpeta de skills del agente, por ejemplo `~/.claude/skills/arrumo` para Claude Code o `~/.codex/skills/arrumo` para Codex.
-3. Pide al agente que haga un vídeo; cargará la skill cuando la tarea encaje.
+1. En Arrumo, abre **Ajustes › Agente › Conecta tu agente** y pulsa **Configurar** junto a Claude Code o Codex. Arrumo muestra lo que va a cambiar, instala la skill de esta versión y añade su servidor MCP. Después, empieza una sesión nueva del agente. **Actualizar** aparece cuando la skill es de otra versión de Arrumo, y **Quitar** solo quita lo que añadió Arrumo.
+2. O, en Claude Code, instala la skill como plugin y [conecta el servidor MCP](connect.mdx):
+
+```text
+/plugin marketplace add aidevs-pt/arrumo-video-editor
+/plugin install arrumo@arrumo
+```
+
+3. O a mano: [conecta el agente al servidor MCP de Arrumo](connect.mdx) y copia la carpeta `skills/arrumo` en la carpeta de skills del agente, `~/.claude/skills/arrumo` para Claude Code o `~/.agents/skills/arrumo` para Codex.
+
+Después, pide al agente que haga un vídeo; cargará la skill cuando la tarea encaje. Para cualquier otro agente, **Copiar instrucciones** en la misma sección de los Ajustes te da un texto para pegar en su chat.
 
 ## Lo que Arrumo ya hace
 

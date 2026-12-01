@@ -128,3 +128,22 @@ Declara `resume.cleanup` para que las sesiones conservadas no se acumulen en el 
   "cleanup": {"homeEnv": "CODEX_HOME", "home": ".codex", "directory": "sessions", "fileSuffix": "{session}.jsonl"}
 }
 ```
+
+## Conectar el agente con Arrumo
+
+El esquema 18 del manifiesto añade `agentProvider.connect`, para que **Ajustes › Agente** instale la skill y el servidor MCP de Arrumo en el agente con un clic. `skills` indica la carpeta de skills del usuario igual que `cleanup` indica la carpeta de sesiones: `directory` dentro de la carpeta que nombra `homeEnv` (si es una ruta absoluta) o, si no, dentro de `home` en la carpeta personal del usuario. Arrumo escribe ahí `arrumo/SKILL.md`, con un archivo de marca para sustituir o quitar solo su propia copia.
+
+`mcp.add`, `mcp.get` y `mcp.remove` son argumentos para `cli.executable`. `{name}` y `{program}` son argumentos completos: el nombre del servidor y la ruta absoluta de `arrumo-workspaces`. `add` registra un servidor stdio de usuario que ejecuta `{program} mcp` y debe llevar los dos marcadores. `get` termina con 0 y muestra `{program}` cuando ese servidor está registrado. `remove` lo quita. Arrumo quita una entrada existente antes de añadirla, para los agentes que rechazan un nombre que ya existe.
+
+```json
+"connect": {
+  "skills": {"homeEnv": "CLAUDE_CONFIG_DIR", "home": ".claude", "directory": "skills"},
+  "mcp": {
+    "add": ["mcp", "add", "--scope", "user", "{name}", "--", "{program}", "mcp"],
+    "get": ["mcp", "get", "{name}"],
+    "remove": ["mcp", "remove", "--scope", "user", "{name}"]
+  }
+}
+```
+
+Cada proceso de agente que inicia Arrumo lleva `ARRUMO_AGENT_RUN=1`, y `arrumo-workspaces` se niega a ejecutarse con esa marca. Así, un agente que carga los servidores MCP del usuario durante una producción no puede manejar Arrumo ni revisar su propia ejecución.
