@@ -1,29 +1,44 @@
 ---
 title: "Conecta con Arrumo"
-description: "Ejecuta estos comandos desde el repositorio del editor en una shell POSIX."
+description: "Conecta tu agente a la app instalada por MCP, la línea de comandos o A2A."
 icon: Cable
 ---
 
-## Crea un espacio de trabajo de prueba
+## Encuentra el programa
 
-Ejecuta estos comandos desde el repositorio del editor en una shell POSIX. El modo básico compila la interfaz local sin los repositorios privados de los complementos predeterminados. Usa la misma base de datos temporal en los tres ejemplos.
+Arrumo instala `arrumo-workspaces` junto a la app. Sirve la línea de comandos, MCP y A2A, con las mismas reglas y aprobaciones que la app. No hace falta compilar nada. **Ajustes › Agente › Conecta tu agente** muestra su ruta exacta y la configuración MCP de tu ordenador, con botones para copiarlas.
 
-```sh
-ARRUMO_CORE_ONLY=1 cargo build --locked -p arrumo-workspaces
-editor="$PWD/target/debug/arrumo-workspaces"
-database="$(mktemp -d)/workspaces.sqlite"
-"$editor" "$database" create "Studio"
-"$editor" "$database" list
-```
+| Sistema | Programa |
+| --- | --- |
+| Linux (deb o rpm) | `/usr/bin/arrumo-workspaces`, ya en el PATH |
+| macOS | `/Applications/Arrumo AI Video Editor.app/Contents/MacOS/arrumo-workspaces` |
+| Windows | `arrumo-workspaces.exe` en la carpeta de instalación de Arrumo |
 
-Los dos comandos devuelven JSON. Guarda el identificador del espacio de trabajo para las operaciones que lo requieran.
+- La AppImage no puede compartir el programa, porque sus archivos desaparecen al cerrar Arrumo. Instala el paquete deb o rpm para conectar un agente.
+- Las versiones posteriores a la 0.1.17 incluyen el programa. Si la tuya no lo trae, actualiza Arrumo.
+- Sin una ruta de base de datos, el programa usa la base de datos de la app. Abre Arrumo una vez antes para que exista.
+- Los vídeos los hacen los procesos de la app. Si tu agente pone en cola, reanuda o revisa una ejecución con Arrumo cerrado, el programa lo abre y espera a que esté listo.
 
 ## MCP
 
-Para un cliente MCP persistente, configura el ejecutable como comando y pasa como argumentos la ruta absoluta de la base de datos y `mcp`. La siguiente sesión por entrada y salida estándar enumera las herramientas y llama a `list_workspaces`. Consulta `result.structuredContent.workspaces` en la última respuesta.
+Añade un servidor MCP por stdio que ejecute el programa con `mcp`. En macOS y Windows, usa la ruta completa que muestran los Ajustes.
+
+```json
+{
+  "mcpServers": {
+    "arrumo": {
+      "command": "/usr/bin/arrumo-workspaces",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Para probarlo desde una shell POSIX, esta sesión lista las herramientas y llama a `list_workspaces`. Consulta `result.structuredContent.workspaces` en la última respuesta.
 
 ```sh
-cat <<'JSON' | "$editor" "$database" mcp
+arrumo=/usr/bin/arrumo-workspaces
+cat <<'JSON' | "$arrumo" mcp
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"arrumo-quickstart","version":"1"}}}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
@@ -31,19 +46,28 @@ cat <<'JSON' | "$editor" "$database" mcp
 JSON
 ```
 
-## A2A
+## Línea de comandos
 
-El servidor A2A escucha en la interfaz de bucle local. Lee el token de acceso desde la entrada estándar y muestra la dirección del servicio. Este ejemplo mantiene el token dentro de un proceso local de Python y detiene el servidor al terminar la consulta.
+Los comandos devuelven JSON. Guarda el identificador del espacio de trabajo para las operaciones que lo pidan. Ejecuta el programa sin argumentos para ver todos los comandos.
 
 ```sh
-python3 - "$editor" "$database" <<'PYTHON'
+"$arrumo" list
+"$arrumo" create "Studio"
+```
+
+## A2A
+
+El servidor A2A escucha solo en la interfaz local. Lee el token bearer de la entrada estándar y muestra su dirección. Este ejemplo guarda el token dentro de un proceso local de Python y detiene el servidor tras la consulta.
+
+```sh
+python3 - "$arrumo" <<'PYTHON'
 import json, secrets, subprocess, sys
 from urllib.request import Request, urlopen
 
-editor, database = sys.argv[1:]
+(arrumo,) = sys.argv[1:]
 token = secrets.token_hex(32)
 with subprocess.Popen(
-    [editor, database, "a2a", "0"],
+    [arrumo, "a2a", "0"],
     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
 ) as server:
     try:
@@ -68,7 +92,26 @@ with subprocess.Popen(
 PYTHON
 ```
 
-Para consultar los nombres y esquemas de las operaciones, envía el mismo mensaje con `list_operations`. Cualquiera que tenga el token puede actuar con los permisos del operador local sobre la base de datos.
+Para ver los nombres y esquemas de las operaciones, envía el mismo mensaje con `list_operations`. Cualquiera con el token bearer puede actuar con los permisos de base de datos del usuario local.
+
+## Otra base de datos
+
+Pasa una ruta de base de datos antes del comando para trabajar con otra, como una copia de prueba. El programa nunca abre la app para una base de datos que la app no ha usado.
+
+```sh
+database="$(mktemp -d)/workspaces.sqlite"
+"$arrumo" "$database" create "Studio"
+"$arrumo" "$database" list
+```
+
+## Compila desde el código
+
+Si contribuyes al proyecto, puedes compilar el programa desde el repositorio del editor. El modo básico lo compila sin los repositorios de los complementos predeterminados.
+
+```sh
+ARRUMO_CORE_ONLY=1 cargo build --locked -p arrumo-workspaces
+arrumo="$PWD/target/debug/arrumo-workspaces"
+```
 
 ## Referencia
 
