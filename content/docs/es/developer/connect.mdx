@@ -96,7 +96,7 @@ Para ver los nombres y esquemas de las operaciones, envía el mismo mensaje con 
 
 ## Otra base de datos
 
-Pasa una ruta de base de datos antes del comando para trabajar con otra, como una copia de prueba. El programa nunca abre la app para una base de datos que la app no ha usado.
+Pasa una ruta de base de datos antes del comando para trabajar con otra, como una copia de prueba. Solo la base de datos de la app abre la app; las demás nunca lo hacen.
 
 ```sh
 database="$(mktemp -d)/workspaces.sqlite"

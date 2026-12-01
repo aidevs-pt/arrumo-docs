@@ -96,7 +96,7 @@ For operation names and schemas, send the same message with `list_operations`. A
 
 ## Another database
 
-Pass a database path before the command to work on another database, such as a test copy. The program never opens the app for a database the app hasn't used.
+Pass a database path before the command to work on another database, such as a test copy. Only the app's own database opens the app; other databases never do.
 
 ```sh
 database="$(mktemp -d)/workspaces.sqlite"
