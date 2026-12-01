@@ -193,3 +193,22 @@ links and removes folders the deletion leaves empty.
   "cleanup": {"homeEnv": "CODEX_HOME", "home": ".codex", "directory": "sessions", "fileSuffix": "{session}.jsonl"}
 }
 ```
+
+## Connecting the agent to Arrumo
+
+Manifest schema 18 adds `agentProvider.connect`, so **Settings › Agent** can install the Arrumo skill and MCP server in the agent in one click. `skills` names the user-level skills folder the same way session `cleanup` names its home: `directory` inside the folder `homeEnv` names (when it is an absolute path), or else inside `home` in the user's home folder. Arrumo writes `arrumo/SKILL.md` there, with a marker file so it only replaces or removes its own copy.
+
+`mcp.add`, `mcp.get` and `mcp.remove` are arguments for `cli.executable`. `{name}` and `{program}` are whole arguments: the server name and the absolute path of `arrumo-workspaces`. `add` registers a user-level stdio server that runs `{program} mcp`, and must carry both placeholders. `get` exits with 0 and prints `{program}` when that server is registered. `remove` unregisters it. Arrumo removes an existing entry before adding, for agents that refuse a name that exists.
+
+```json
+"connect": {
+  "skills": {"homeEnv": "CLAUDE_CONFIG_DIR", "home": ".claude", "directory": "skills"},
+  "mcp": {
+    "add": ["mcp", "add", "--scope", "user", "{name}", "--", "{program}", "mcp"],
+    "get": ["mcp", "get", "{name}"],
+    "remove": ["mcp", "remove", "--scope", "user", "{name}"]
+  }
+}
+```
+
+Every agent process Arrumo starts carries `ARRUMO_AGENT_RUN=1`, and `arrumo-workspaces` refuses to run under it. An agent that loads the user's MCP servers during a production run therefore can't drive Arrumo or review its own run.

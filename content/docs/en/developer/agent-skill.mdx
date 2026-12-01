@@ -8,9 +8,17 @@ Arrumo ships an agent skill, [`skills/arrumo/SKILL.md`](https://github.com/aidev
 
 ## Install it
 
-1. [Connect the agent to Arrumo's MCP server](connect.mdx).
-2. Copy the `skills/arrumo` folder into the agent's skills folder, for example `~/.claude/skills/arrumo` for Claude Code or `~/.codex/skills/arrumo` for Codex.
-3. Ask the agent to make a video; it loads the skill when the task matches.
+1. In Arrumo, open **Settings › Agent › Connect your agent** and press **Set up** next to Claude Code or Codex. Arrumo shows what it will change, then installs this version's skill and adds its MCP server. Start a new agent session afterwards. **Update** appears when the skill is from another Arrumo version, and **Remove** takes out only what Arrumo added.
+2. Or, in Claude Code, install the skill as a plugin, then [connect the MCP server](connect.mdx):
+
+```text
+/plugin marketplace add aidevs-pt/arrumo-video-editor
+/plugin install arrumo@arrumo
+```
+
+3. Or by hand: [connect the agent to Arrumo's MCP server](connect.mdx) and copy the `skills/arrumo` folder into the agent's skills folder, `~/.claude/skills/arrumo` for Claude Code or `~/.agents/skills/arrumo` for Codex.
+
+Then ask the agent to make a video; it loads the skill when the task matches. For any other agent, **Copy prompt** in the same Settings section gives instructions you can paste into its chat.
 
 ## What Arrumo already does
 
