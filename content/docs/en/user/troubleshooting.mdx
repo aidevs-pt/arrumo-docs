@@ -33,7 +33,10 @@ Find the message you see, or the closest symptom. If nothing here helps, search 
     Arrumo plays video through GStreamer. The `.deb` and `.rpm` packages install the plugins it needs; if you installed another way, add `gstreamer1.0-plugins-good` and `gstreamer1.0-libav` (Debian and Ubuntu) or `gstreamer1-plugins-good` and `gstreamer1-plugin-libav` (Fedora). The AppImage carries its own.
   </Accordion>
   <Accordion title="Rendering is slow" id="slow-previews">
-    Previews render at the size in **Settings › Quality › Preview size**. Choose the size recommended for your computer, or a smaller one: the final render is always full quality. Videos already queued keep their size.
+    Previews render at the size in **Settings › Quality › Preview size**. Choose the size recommended for your computer, or a smaller one: the final render is always full quality. Videos already queued keep their size. A higher level in **Settings › Quality › Memory for rendering** also renders faster, if your computer has the memory.
+  </Accordion>
+  <Accordion title="A render ran out of memory" id="out-of-memory">
+    Your computer didn't have enough free memory for the render, so it stopped. Choose a lower level in **Settings › Quality › Memory for rendering**, or close other apps, then retry the video. It continues from the step that stopped.
   </Accordion>
   <Accordion title="I closed Arrumo while a video was generating" id="closed-while-generating">
     Nothing is lost. **Close and pause** stops at the current step, and each video continues from there the next time you open Arrumo. Updates do the same.

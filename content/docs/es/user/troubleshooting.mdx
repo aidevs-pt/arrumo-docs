@@ -33,7 +33,10 @@ Busca el mensaje que ves o el síntoma más parecido. Si nada de esto te ayuda, 
     Arrumo reproduce vídeo con GStreamer. Los paquetes `.deb` y `.rpm` instalan los complementos que necesita; si lo instalaste de otra forma, añade `gstreamer1.0-plugins-good` y `gstreamer1.0-libav` (Debian y Ubuntu) o `gstreamer1-plugins-good` y `gstreamer1-plugin-libav` (Fedora). La AppImage lleva los suyos.
   </Accordion>
   <Accordion title="El render va lento" id="slow-previews">
-    Las vistas previas se generan al tamaño de **Ajustes › Calidad › Tamaño de vista previa**. Elige el tamaño recomendado para tu ordenador, o uno menor: el render final siempre sale a calidad completa. Los vídeos que ya están en cola mantienen su tamaño.
+    Las vistas previas se generan al tamaño de **Ajustes › Calidad › Tamaño de vista previa**. Elige el tamaño recomendado para tu ordenador, o uno menor: el render final siempre sale a calidad completa. Los vídeos que ya están en cola mantienen su tamaño. Un nivel más alto en **Ajustes › Calidad › Memoria para renderizar** también renderiza más rápido, si tu ordenador tiene la memoria.
+  </Accordion>
+  <Accordion title="Un render se quedó sin memoria" id="out-of-memory">
+    Tu ordenador no tenía suficiente memoria libre para el render, así que se detuvo. Elige un nivel más bajo en **Ajustes › Calidad › Memoria para renderizar** o cierra otras apps, y vuelve a intentar el vídeo. Continúa desde el paso que se detuvo.
   </Accordion>
   <Accordion title="Cerré Arrumo mientras se generaba un vídeo" id="closed-while-generating">
     No se pierde nada. **Cerrar y pausar** se detiene en el paso actual y cada vídeo continúa desde ahí la próxima vez que abras Arrumo. Las actualizaciones hacen lo mismo.
