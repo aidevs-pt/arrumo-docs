@@ -6,14 +6,20 @@ icon: Cable
 
 ## Find the program
 
-Arrumo installs `arrumo-workspaces` beside the app. It serves the command line, MCP and A2A, with the same rules and approvals as the app. Nothing needs compiling. **Settings › Agent › Connect your agent** shows its exact path and the MCP configuration for your computer, with copy buttons.
+Arrumo installs `arrumo-workspaces` beside the app. It serves the command line, MCP and A2A, with the same rules and approvals as the app. Nothing needs compiling. The easiest way to connect an agent is the guide in the app, **Settings › Agent › Connect your agent**. It sets up Claude Code or Codex in one click, and for any other agent it shows this computer's exact program path and MCP configuration, with copy buttons.
+
+![Settings, Agent, Connect your agent: one-click set-up for Claude Code and Codex, the program path and the MCP configuration](/tools/arrumo/static/media/app/connect-agent.webp)
+
+To write it by hand, the program is in these places by default:
 
 | System | Program |
 | --- | --- |
 | Linux (deb or rpm) | `/usr/bin/arrumo-workspaces`, already on the PATH |
 | macOS | `/Applications/Arrumo AI Video Editor.app/Contents/MacOS/arrumo-workspaces` |
-| Windows | `arrumo-workspaces.exe` in Arrumo's install folder |
+| Windows, setup `.exe` (the default) | `C:\Users\<YOUR_USER>\AppData\Local\Arrumo AI Video Editor\arrumo-workspaces.exe` |
+| Windows, `.msi` | `C:\Program Files\Arrumo AI Video Editor\arrumo-workspaces.exe` |
 
+- If you installed Arrumo in another folder, the guide in the app shows the right path.
 - The AppImage can't share the program, because its files disappear when Arrumo closes. Install the deb or rpm package to connect an agent.
 - Releases after 0.1.17 include the program. If yours doesn't, update Arrumo.
 - Without a database path, the program uses the app's own database. Open Arrumo once first so that database exists.
@@ -25,7 +31,7 @@ Arrumo installs `arrumo-workspaces` beside the app. It serves the command line, 
 
 ## MCP
 
-Add a stdio MCP server that runs the program with `mcp`. Use the full path from Settings on macOS and Windows.
+Add a stdio MCP server that runs the program with `mcp`. On macOS and Windows, put the full path in `command`. In JSON, double each backslash of a Windows path, as in `"C:\\Program Files\\Arrumo AI Video Editor\\arrumo-workspaces.exe"`.
 
 ```json
 {

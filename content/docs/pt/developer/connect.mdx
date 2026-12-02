@@ -6,14 +6,20 @@ icon: Cable
 
 ## Encontra o programa
 
-O Arrumo instala o `arrumo-workspaces` ao lado da app. Serve a linha de comandos, o MCP e o A2A, com as mesmas regras e aprovações da app. Não é preciso compilar nada. **Definições › Agente › Liga o teu agente** mostra o caminho exato e a configuração MCP do teu computador, com botões para copiar.
+O Arrumo instala o `arrumo-workspaces` ao lado da app. Serve a linha de comandos, o MCP e o A2A, com as mesmas regras e aprovações da app. Não é preciso compilar nada. A forma mais fácil de ligar um agente é o guia da app, **Definições › Agente › Liga o teu agente**. Configura o Claude Code ou o Codex com um clique e, para qualquer outro agente, mostra o caminho exato do programa e a configuração MCP deste computador, com botões para copiar.
+
+![Definições, Agente, Liga o teu agente: configuração com um clique para o Claude Code e o Codex, o caminho do programa e a configuração MCP](/tools/arrumo/static/media/app/connect-agent.webp)
+
+Para o escreveres à mão, o programa está por predefinição nestes locais:
 
 | Sistema | Programa |
 | --- | --- |
 | Linux (deb ou rpm) | `/usr/bin/arrumo-workspaces`, já no PATH |
 | macOS | `/Applications/Arrumo AI Video Editor.app/Contents/MacOS/arrumo-workspaces` |
-| Windows | `arrumo-workspaces.exe` na pasta de instalação do Arrumo |
+| Windows, instalador `.exe` (predefinido) | `C:\Users\<O_TEU_UTILIZADOR>\AppData\Local\Arrumo AI Video Editor\arrumo-workspaces.exe` |
+| Windows, `.msi` | `C:\Program Files\Arrumo AI Video Editor\arrumo-workspaces.exe` |
 
+- Se instalaste o Arrumo noutra pasta, o guia da app mostra o caminho certo.
 - A AppImage não pode partilhar o programa, porque os seus ficheiros desaparecem quando o Arrumo fecha. Instala o pacote deb ou rpm para ligar um agente.
 - As versões posteriores à 0.1.17 incluem o programa. Se a tua não o tiver, atualiza o Arrumo.
 - Sem um caminho de base de dados, o programa usa a base de dados da app. Abre o Arrumo uma vez antes, para que ela exista.
@@ -25,7 +31,7 @@ O Arrumo instala o `arrumo-workspaces` ao lado da app. Serve a linha de comandos
 
 ## MCP
 
-Adiciona um servidor MCP por stdio que execute o programa com `mcp`. No macOS e no Windows, usa o caminho completo que as Definições mostram.
+Adiciona um servidor MCP por stdio que execute o programa com `mcp`. No macOS e no Windows, põe o caminho completo em `command`. Em JSON, duplica cada barra invertida de um caminho do Windows, como em `"C:\\Program Files\\Arrumo AI Video Editor\\arrumo-workspaces.exe"`.
 
 ```json
 {
