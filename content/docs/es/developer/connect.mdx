@@ -12,7 +12,8 @@ Arrumo instala `arrumo-workspaces` junto a la app. Sirve la línea de comandos, 
 | --- | --- |
 | Linux (deb o rpm) | `/usr/bin/arrumo-workspaces`, ya en el PATH |
 | macOS | `/Applications/Arrumo AI Video Editor.app/Contents/MacOS/arrumo-workspaces` |
-| Windows | `arrumo-workspaces.exe` en la carpeta de instalación de Arrumo |
+| Windows, instalador `.exe` (por defecto) | `C:\Users\<tu-usuario>\AppData\Local\Arrumo AI Video Editor\arrumo-workspaces.exe` |
+| Windows, `.msi` | `C:\Program Files\Arrumo AI Video Editor\arrumo-workspaces.exe` |
 
 - La AppImage no puede compartir el programa, porque sus archivos desaparecen al cerrar Arrumo. Instala el paquete deb o rpm para conectar un agente.
 - Las versiones posteriores a la 0.1.17 incluyen el programa. Si la tuya no lo trae, actualiza Arrumo.
@@ -25,7 +26,7 @@ Arrumo instala `arrumo-workspaces` junto a la app. Sirve la línea de comandos, 
 
 ## MCP
 
-Añade un servidor MCP por stdio que ejecute el programa con `mcp`. En macOS y Windows, usa la ruta completa que muestran los Ajustes.
+Añade un servidor MCP por stdio que ejecute el programa con `mcp`. En macOS y Windows, usa la ruta completa de la tabla de arriba. En JSON, duplica cada barra invertida de una ruta de Windows, como en `"C:\\Program Files\\Arrumo AI Video Editor\\arrumo-workspaces.exe"`. Si instalaste Arrumo en otra carpeta, los Ajustes muestran la ruta.
 
 ```json
 {
