@@ -41,6 +41,26 @@ A footage edit can also place sound, blend its joins and move where a join is he
 
 A video whose parts all sound as they were rendered keeps the plain join, byte for byte; otherwise its sound is rebuilt from one sample-exact piece per part. `render_checks` adds `transitions` (`at`, `kind`, `seconds`) and `sound_shifts` (`at`, `seconds`) for the formats that have them, and the join review is told that blended pictures and shifted sound are deliberate.
 
+### Picture, timing and layers on a cut
+
+Each cut in a footage edit may carry `effects`, `timing` and `layers`. Times are milliseconds in the cut's source unless noted, and positions and sizes are thousandths of the frame or source picture from the top left. Only the edit's own cuts use them; a format that cuts the video its own way plays its cuts plainly.
+
+- `effects` changes the cut's picture: `zoom` (`{"from", "to"}`, 100 to 250 percent over the cut), up to six `punches` (`{"from_ms", "to_ms", "percent"}`, 105 to 200, quick zoom-ins that ease in and out), `rotate` (90, 180 or 270), `flip` (`"horizontal"` or `"vertical"`), `straighten` (tenths of a degree, up to ±100), `look` (`"warm"`, `"cool"`, `"vivid"`, `"faded"`, `"mono"`, `"film"` or `"teal_orange"`), `vignette` (0 to 100), up to four `areas` (`{"hide": "blur"|"pixelate", "x", "y", "width", "height", "to_x", "to_y", "from_ms", "to_ms"}`, moving to `to_x` and `to_y` over their time), `blurred_fill` (a picture that fits inside the frame sits over a blurred copy instead of bars) and `stabilise`, which steadies the picture, zooms in 5% to hide its edges and roughly doubles the cut's render time.
+- `timing` retimes the cut: up to four `speeds` (`{"from_ms", "percent", "ramp"}`, 25 to 400 percent until the next change; `ramp` eases in over three 120 ms steps), `reverse` for a cut of at most 3 seconds, at its first speed, and up to two `freezes` (`{"at_ms", "hold_ms"}`, 200 to 5000 ms). The cut's sound keeps its pitch from 50 to 200 percent and is silent at other speeds, while reversed and while frozen. Pictures and sound stay frame and sample exact; the cut's part takes the played length, and anchors to its end follow it. A retimed cut joins with a straight cut's sound, and the portrait master plays it as recorded. For an instant replay, repeat the moment as another cut.
+- `layers` shows up to two clips or stills over the cut: `{"kind": "clip"|"image", "asset_id", "clip_start_ms", "from_ms", "to_ms", "place", "x", "y", "width", "height", "focus_x", "focus_y", "pan_to_x", "pan_to_y", "zoom", "key", "opacity", "blend", "fade_ms"}`. Here `from_ms` and `to_ms` count from the start of the cut as played. `place` is `"full"`, `"box"` (picture-in-picture at `x`, `y`, `width`, `height`) or `"left"`, `"right"`, `"top"` or `"bottom"` for a split screen that moves the cut's centre to the other half. A layer fills its place around its focus, and a still can pan to `pan_to_x` and `pan_to_y` and zoom. `key` removes a `"green"` or `"blue"` screen. `opacity` (default 100), `blend` (`"screen"`, `"multiply"`, `"overlay"`, `"lighten"` or `"darken"`, mixed in RGB) and `fade_ms` (up to 1000) set how it mixes. Layers are silent. A cut with layers holds its edge frames through a transition.
+
+### Over the whole video
+
+`video_overlays` draws over each format's finished footage video, on that format's own timeline, and copies the sound unchanged:
+
+- `logo`: `{"asset_id", "spot": "top_left"|"top_right"|"bottom_left"|"bottom_right", "size", "opacity", "from", "to", "over_inserts"}` keeps a workspace image in a corner. `size` is its longer side in thousandths of the frame's shorter side (50 to 300), and `from` and `to` are optional anchors.
+- `progress`: `{"edge": "top"|"bottom", "color", "thickness", "over_inserts"}` fills a bar along an edge as the video plays, in `#RRGGBB` or the brand's first colour. `thickness` is in thousandths of the frame's height (4 to 30).
+- `countdowns`: up to three `{"at", "seconds", "spot", "size", "color"}` count down whole seconds from an anchor in the brand's heading font.
+
+Logos and bars stay off full-frame animations unless `over_inserts` is true. The portrait master renders without overlays, so portrait cuts don't inherit them. Titles, lower thirds, callouts and end screens are animations placed over a cut or as full-frame parts.
+
+Background removal without a green or blue screen is not available.
+
 ## Delivery verification
 
 Delivery verification requires `ffprobe` on PATH. At the `verify_delivery` stage, place each configured format's final files under `<database>.deliveries/<workspace-id>/<run-id>/`, named `<format-id>.mp4` and `<format-id>.srt`. Run `verify-delivery <workspace-id> <run-id> <attempt>` to check each video’s dimensions and duration and its subtitle cues. A successful verification records metadata and completes the run while the lease is still active. While the desktop is open, it automatically verifies eligible runs once every captured output format has a managed MP4, and an SRT when its delivery requires subtitles. Runs with missing files stay queued so you can import the remaining subtitles.
