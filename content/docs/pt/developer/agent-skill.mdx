@@ -33,3 +33,9 @@ Um guia de direção define o aspeto e o movimento antes de se desenhar o que qu
 ## Olhar para um momento
 
 `render_frame_strip` desenha imagens espaçadas de até 120 segundos de vídeo por cima da forma de onda num PNG novo e devolve o tempo de cada imagem. Aceita um recurso de gravação (`assetId`), o vídeo final de uma execução (`runId`, `formatId`) ou uma das suas pré-visualizações (acrescenta `previewAttempt`). Os agentes que leem imagens usam-no para verificar um corte, uma junção ou uma sobreposição num momento de decisão. Na CLI é `render-frame-strip <workspace-id> <video-asset-id> <start> <end> <destination-png>`.
+
+## Medir um troço
+
+`analyze_media` responde a uma pergunta sobre até 180 segundos de um vídeo ou de um som: `pauses` (troços abaixo de -35 dB durante um quarto de segundo ou mais), `sceneChanges` (onde a imagem muda de plano, com a intensidade), `beats` (o andamento da música, a confiança da medida e o tempo de cada batida, ou nenhuma quando não há uma batida clara), `loudness` (LUFS integrados e de curto prazo por segundo) ou `said` (frases com o seu tempo, da transcrição da gravação). Recebe `about`, `start` e `end` com um recurso da biblioteca (`assetId`), o vídeo final de uma execução (`runId`, `formatId`) ou uma das suas pré-visualizações (junta `previewAttempt`). Na CLI é `analyze-media <workspace-id> <asset-id> <about> <start> <end>`.
+
+Enquanto corta a gravação, o agente pode fazer as mesmas perguntas entre rondas sobre a gravação, as pré-visualizações e a música da execução, também quando o seu complemento não aceita imagens. A música é medida tal como toca por baixo do vídeo, a partir do primeiro som. O agente também pode enviar a resposta com imagens ou perguntas sobre `draft`: o Arrumo renderiza essa resposta inteira a 480 píxeis com o render real, sem animações novas, falas novas nem vozes ainda por limpar, responde sobre ela e não guarda nada. Pode pedir dois rascunhos por corte.

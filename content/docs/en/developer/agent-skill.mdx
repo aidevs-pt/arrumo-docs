@@ -33,3 +33,9 @@ A direction guide sets the look and motion before anything is designed: how calm
 ## Looking at a moment
 
 `render_frame_strip` draws evenly spaced frames from up to 120 seconds of video above its waveform into a new PNG and returns each frame's time. It takes a footage asset (`assetId`), a run's final video (`runId`, `formatId`) or one of its previews (add `previewAttempt`). Agents that can read images use it to check a cut, a join or an overlay at a decision point. The CLI form is `render-frame-strip <workspace-id> <video-asset-id> <start> <end> <destination-png>`.
+
+## Measuring a stretch
+
+`analyze_media` answers one question about up to 180 seconds of a video or sound: `pauses` (stretches quieter than -35 dB for a quarter of a second or more), `sceneChanges` (where the picture changes shot, with its strength), `beats` (the music's tempo, how sure the measurement is and each beat's time, or none when there is no clear beat), `loudness` (integrated and per-second short-term LUFS) or `said` (timed phrase lines from the transcript of footage). It takes `about`, `start` and `end` with a library asset (`assetId`), a run's final video (`runId`, `formatId`) or one of its previews (add `previewAttempt`). The CLI form is `analyze-media <workspace-id> <asset-id> <about> <start> <end>`.
+
+While the agent cuts footage, it can ask the same questions between rounds about the run's footage, previews and music, also when its plugin takes no images. Music is measured as it plays under the video, from its first sound. The agent can also send its answer with frames or questions about `draft`: Arrumo renders that answer whole at 480 pixels through the real render, without new animations, new voice lines or voices not cleaned yet, answers about it, and keeps nothing from it. It may draw two drafts per cut.
