@@ -56,6 +56,8 @@ cat <<'JSON' | "$arrumo" mcp
 JSON
 ```
 
+Las llamadas se ejecutan a la vez, así que una lectura rápida responde mientras un renderizado o el diseño de una animación sigue en marcha. Las llamadas que cambian el mismo elemento, como una animación, un recurso, una ejecución, un borrador o un ajuste, se turnan en el orden en que llegaron, y se diseñan como mucho tres animaciones a la vez. Envía `_meta.progressToken` con una llamada larga y Arrumo envía un mensaje `notifications/progress` cada 10 segundos más o menos con lo que está haciendo y desde cuándo. El servidor A2A responde a las peticiones a la vez del mismo modo. Un espacio que crea un agente aparece en la app abierta en pocos segundos.
+
 ## Línea de comandos
 
 Los comandos devuelven JSON. Guarda el identificador del espacio de trabajo para las operaciones que lo pidan. Ejecuta el programa sin argumentos para ver todos los comandos.
