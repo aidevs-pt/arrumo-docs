@@ -56,6 +56,8 @@ cat <<'JSON' | "$arrumo" mcp
 JSON
 ```
 
+Calls run side by side, so a quick read answers while a render or an animation design is still working. Calls that change the same item, such as one animation, asset, run, draft or setting, take turns in the order they arrived, and at most three animations are designed at once. Send `_meta.progressToken` with a long call and Arrumo sends a `notifications/progress` message about every 10 seconds saying what it is doing and for how long. The A2A server answers requests side by side the same way. A workspace an agent creates appears in the open app within a few seconds.
+
 ## Command line
 
 Commands print JSON. Keep a workspace ID for operations that take a workspace scope. Run the program with no arguments to list every command.
