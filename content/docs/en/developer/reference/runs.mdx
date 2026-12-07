@@ -47,6 +47,10 @@ Workers can call `claim_generation` for the next run and use the returned attemp
 
 Use `get_generation_plan` to inspect a run's prepared steps. A worker can use `fail_generation` with its current attempt and a short diagnostic for the activity log. Once a run completes, `replay_generation` can queue a new run in `captured` or `current` mode. Reuse the same request key and mode when retrying a replay submission.
 
+### Media above the usual amount
+
+When a plan or a revision orders more new media than **Settings › Quality** usually allows, and the setting asks first, the run pauses with no pending review and nothing is ordered. `wait_for_run` says so. Read the question with `get_media_request` (the pieces and clips ordered, by kind, and the usual amounts) and answer with `answer_media_request`: `all` makes everything, `usual` keeps the agent's first pieces. Either answer holds for the rest of the video and is kept in its snapshot, so a replay follows it. `stopAsking: true` also stops asking for later videos. The answer spends the creator's credits, so ask them unless they already chose. Over A2A the task is `TASK_STATE_INPUT_REQUIRED` with a `mediaRequest` part, and `answer_media_request` is accepted as a task message. The CLI has `media-request <workspace-id> <run-id>` and `answer-media-request <workspace-id> <run-id> <request-id> <all|usual> [stop-asking]`. To avoid the question, queue the run with the option `media_orders`: `usual`, `all` or `none`. Resuming a run without answering asks again.
+
 ## Editing agent
 
 Use `agent-settings <app|workspace-id>` to inspect the configured agent and where it came from. Use `set-agent-provider <app|workspace-id> <plugin-id|unset>` to change the choice. Unsetting a workspace override restores the app choice, if configured. New runs record the resolved selection and provenance. When a paused, failed or reviewed run continues, it takes the agent selected at that moment, with that agent's settings; with no agent selected, it keeps its own. Selecting a provider is separate from connecting or running its agent.
