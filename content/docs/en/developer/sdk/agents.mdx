@@ -194,6 +194,24 @@ links and removes folders the deletion leaves empty.
 }
 ```
 
+## When the agent fails
+
+Some agents say why they failed only in their last JSON event, not on standard error. Manifest schema 19 adds two optional fields to `result` for them. `errorMessagePointer` names the agent's own message, which Arrumo reads only when `errorPointer` is true, since the same place can hold an answer. It needs `errorPointer` and a `stdout` or `stdoutLastLine` source. Arrumo keeps the message's first line, masks secrets in it, and adds it to the failure's cause.
+
+`creatorErrors` lists up to 16 phrases the creator can fix, each with a `reason`: `signedOut`, `usageLimit` or `offline`. When the message contains a phrase (ignoring case), the step fails with what to do, such as signing the agent in, and no failure report is sent.
+
+```json
+"result": {
+  "source": "stdoutLastLine",
+  "pointer": "/structured_output",
+  "errorPointer": "/is_error",
+  "errorMessagePointer": "/result",
+  "creatorErrors": [{ "contains": "Not logged in", "reason": "signedOut" }]
+}
+```
+
+Add only phrases you have seen the agent print. Any other message still reaches the report, with its text.
+
 ## Connecting the agent to Arrumo
 
 Manifest schema 18 adds `agentProvider.connect`, so **Settings › Agent** can install the Arrumo skill and MCP server in the agent in one click. `skills` names the user-level skills folder the same way session `cleanup` names its home: `directory` inside the folder `homeEnv` names (when it is an absolute path), or else inside `home` in the user's home folder. Arrumo writes `arrumo/SKILL.md` there, with a marker file so it only replaces or removes its own copy.

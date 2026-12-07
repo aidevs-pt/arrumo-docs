@@ -129,6 +129,24 @@ Declara `resume.cleanup` para que las sesiones conservadas no se acumulen en el 
 }
 ```
 
+## Cuando el agente falla
+
+Algunos agentes solo dicen por qué fallaron en su último evento JSON, no en la salida de errores. El esquema 19 del manifiesto añade dos campos opcionales a `result` para ellos. `errorMessagePointer` indica el mensaje del propio agente, que Arrumo solo lee cuando `errorPointer` es true, porque el mismo lugar puede contener una respuesta. Necesita `errorPointer` y una fuente `stdout` o `stdoutLastLine`. Arrumo guarda la primera línea del mensaje, oculta los secretos que contenga y la añade a la causa del fallo.
+
+`creatorErrors` enumera hasta 16 frases que el creador puede resolver, cada una con un `reason`: `signedOut`, `usageLimit` u `offline`. Cuando el mensaje contiene una frase (sin distinguir mayúsculas), el paso falla diciendo qué hacer, como iniciar sesión en el agente, y no se envía ningún informe de fallo.
+
+```json
+"result": {
+  "source": "stdoutLastLine",
+  "pointer": "/structured_output",
+  "errorPointer": "/is_error",
+  "errorMessagePointer": "/result",
+  "creatorErrors": [{ "contains": "Not logged in", "reason": "signedOut" }]
+}
+```
+
+Añade solo frases que hayas visto imprimir al agente. Cualquier otro mensaje sigue llegando al informe, con su texto.
+
 ## Conectar el agente con Arrumo
 
 El esquema 18 del manifiesto añade `agentProvider.connect`, para que **Ajustes › Agente** instale la skill y el servidor MCP de Arrumo en el agente con un clic. `skills` indica la carpeta de skills del usuario igual que `cleanup` indica la carpeta de sesiones: `directory` dentro de la carpeta que nombra `homeEnv` (si es una ruta absoluta) o, si no, dentro de `home` en la carpeta personal del usuario. Arrumo escribe ahí `arrumo/SKILL.md`, con un archivo de marca para sustituir o quitar solo su propia copia.
