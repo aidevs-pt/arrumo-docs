@@ -45,6 +45,8 @@ If a new version ever fails to start, the next launch looks for a fix before any
 
 Closing the window, or quitting from the menu or dock, while a video is generating asks first. **Keep Arrumo open** goes back to work; **Close and pause** quits, and each video continues from the same step the next time you open Arrumo. Videos waiting for your review don't count, since nothing is running.
 
+While a video is generating, Arrumo also keeps the computer from falling asleep on its own, and lets it sleep again once nothing is generating. Closing the lid or choosing **Sleep** still puts it to sleep; the video picks up where it stopped when the computer wakes.
+
 ## Memory for rendering
 
 **Settings › Quality › Memory for rendering** sets how much memory Arrumo may use while it renders: **Light** (up to about 1 GB), **Balanced** (about 1.5 GB), **Fast** (about 3 GB) or **Maximum** (about 6 GB), which renders three parts of a video at once and suits computers with about 32 GB or more. More renders faster; less leaves room for your other apps. Videos come out the same at every level. **Recommended** picks a level from how much memory your computer has, and a change applies from the next render step.
