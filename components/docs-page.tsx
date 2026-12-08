@@ -1,3 +1,5 @@
+import Link from "fumadocs-core/link";
+import { Callout } from "fumadocs-ui/components/callout";
 import { Card } from "fumadocs-ui/components/card";
 import {
   DocsBody,
@@ -20,19 +22,52 @@ import {
 import { CookieSettingsButton } from "@/components/consent";
 import { getMDXComponents } from "@/components/mdx";
 import { i18n } from "@/lib/i18n";
-import { gitConfig, markdownPath, siteUrl } from "@/lib/shared";
-import { linkedPage, source } from "@/lib/source";
+import {
+  contentFolder,
+  gitConfig,
+  markdownPath,
+  siteUrl,
+  type Version,
+} from "@/lib/shared";
+import { linkedPage, source, versionSource } from "@/lib/source";
 
-export default async function Page(
-  props: PageProps<"/[lang]/tools/arrumo/docs/[[...slug]]">,
-) {
-  const { slug, lang } = await props.params;
-  const page = source.getPage(slug, lang);
+const betaNotice = {
+  en: {
+    text: "This page describes the beta of Arrumo, which gets changes before the stable version does.",
+    stable: "Read it for the stable version",
+    added: "It is new in the beta.",
+  },
+  es: {
+    text: "Esta página describe la beta de Arrumo, que recibe los cambios antes que la versión estable.",
+    stable: "Léela para la versión estable",
+    added: "Es nueva en la beta.",
+  },
+  pt: {
+    text: "Esta página descreve a beta do Arrumo, que recebe as alterações antes da versão estável.",
+    stable: "Lê-a para a versão estável",
+    added: "É nova na beta.",
+  },
+};
+
+/** A docs page of one version. Beta pages say so and point to their stable page. */
+export async function VersionPage({
+  lang,
+  slug,
+  version,
+}: {
+  lang: string;
+  slug?: string[];
+  version: Version;
+}) {
+  const page = versionSource(version).getPage(slug, lang);
   if (!page) notFound();
+  const notice = betaNotice[lang as keyof typeof betaNotice] ?? betaNotice.en;
+  const stablePage =
+    version === "beta" ? source.getPage(slug, lang) : undefined;
 
   const MDX = page.data.body;
   const markdownUrl = markdownPath(page.url);
-  const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`;
+  const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/${contentFolder[version]}/${encodeURI(page.path)}`;
 
   return (
     <DocsPage
@@ -50,11 +85,21 @@ export default async function Page(
         <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl} />
       </div>
       <DocsBody>
+        {version === "beta" && (
+          <Callout type="info">
+            {notice.text}{" "}
+            {stablePage ? (
+              <Link href={stablePage.url}>{notice.stable}</Link>
+            ) : (
+              notice.added
+            )}
+          </Callout>
+        )}
         <MDX
           components={getMDXComponents({
             a: ({ href, children, ...props }: ComponentProps<"a">) => (
               <defaultMdxComponents.a
-                href={pageHref(href, page.path, lang)}
+                href={pageHref(href, page.path, lang, version)}
                 {...props}
               >
                 {plainImages(children)}
@@ -62,7 +107,10 @@ export default async function Page(
             ),
             // biome-ignore lint/correctness/noComponentHookFactories: rendered once on the server; links resolve against this page
             Card: ({ href, ...props }: ComponentProps<typeof Card>) => (
-              <Card href={pageHref(href, page.path, lang)} {...props} />
+              <Card
+                href={pageHref(href, page.path, lang, version)}
+                {...props}
+              />
             ),
           })}
         />
@@ -76,8 +124,13 @@ export default async function Page(
 }
 
 /** Content links to other pages by relative file path; this gives the page's address. */
-function pageHref(href: string | undefined, from: string, lang: string) {
-  const target = href ? linkedPage(href, from, lang) : undefined;
+function pageHref(
+  href: string | undefined,
+  from: string,
+  lang: string,
+  version: Version,
+) {
+  const target = href ? linkedPage(href, from, lang, version) : undefined;
   if (!target) return href;
   return href?.includes("#")
     ? `${target.url}#${href.split("#")[1]}`
@@ -108,19 +161,33 @@ type ImageProps = Omit<ComponentProps<"img">, "src"> & {
   src?: string | { src: string; width: number; height: number };
 };
 
-export async function generateStaticParams() {
-  return source.generateParams();
-}
-
-export async function generateMetadata(
-  props: PageProps<"/[lang]/tools/arrumo/docs/[[...slug]]">,
-): Promise<Metadata> {
-  const { slug, lang } = await props.params;
-  const page = source.getPage(slug, lang);
+/** Stable pages name their translations. Beta pages stay out of search engines and name their
+ * stable page as the one to index. */
+export function versionMetadata(
+  lang: string,
+  slug: string[] | undefined,
+  version: Version,
+): Metadata {
+  const page = versionSource(version).getPage(slug, lang);
   if (!page) notFound();
-  return {
+  const shared = {
     title: `${page.data.title} | Arrumo AI Video Editor`,
     description: page.data.description,
+  };
+  const markdown = { "text/markdown": `${siteUrl}${markdownPath(page.url)}` };
+  if (version === "beta") {
+    const stablePage = source.getPage(slug, lang);
+    return {
+      ...shared,
+      robots: { index: false, follow: true },
+      alternates: {
+        canonical: stablePage ? `${siteUrl}${stablePage.url}` : undefined,
+        types: markdown,
+      },
+    };
+  }
+  return {
+    ...shared,
     alternates: {
       canonical: `${siteUrl}${page.url}`,
       languages: Object.fromEntries([
@@ -133,7 +200,7 @@ export async function generateMetadata(
           `${siteUrl}${source.getPage(slug, "en")?.url ?? page.url}`,
         ],
       ]),
-      types: { "text/markdown": `${siteUrl}${markdownPath(page.url)}` },
+      types: markdown,
     },
   };
 }

@@ -32,6 +32,21 @@ Pages live in `content/docs/<language>/`, one folder per language with the same 
 
 `pnpm check:locales` fails when a page or folder is missing from a language.
 
+### Stable and beta
+
+The site has two versions of the docs, and readers switch between them at the top of the sidebar.
+
+| Folder                 | Version                                                         | Address                     |
+| ---------------------- | --------------------------------------------------------------- | --------------------------- |
+| `content/docs/`        | Beta: what `main` of the app does. Write pages here             | `/tools/arrumo/docs/beta/…` |
+| `content/docs-stable/` | Stable: a copy made when a stable version of Arrumo is released | `/tools/arrumo/docs/…`      |
+
+- Document a feature in `content/docs/` when it merges in the app. It reaches the stable docs with the next stable release.
+- A fix that also applies to the current stable version goes in both folders in the same pull request.
+- `pnpm docs:promote` replaces `content/docs-stable/` with a copy of `content/docs/`. Run it when a stable version is released and send the result as one pull request.
+- Media is shared. Until the next promotion, add files and don't rename or delete one the stable docs use. `pnpm docs:promote` lists the files neither version uses, and deletes them with `--prune`.
+- Beta pages say they describe the beta, ask search engines not to index them, and are left out of the sitemap, `llms.txt` and `llms-full.txt`. Each version has its own search.
+
 Pages are MDX. Besides Markdown, every page can use these components without importing them: `Cards`/`Card`, `Callout`, `Steps`/`Step`, `Tabs`/`Tab`, `Accordions`/`Accordion`, `TypeTable`, `Files`/`Folder`/`File` and `Icon` (a [Lucide](https://lucide.dev/icons) icon by name, such as `<Icon name="Mic" />`). Pages and folders name their sidebar icon the same way, with `icon:` in the front matter or `meta.json`. Images zoom when clicked, except video thumbnails, which open the video. Use components where they help a reader, and keep reference data that agents need, such as settings and limits, readable as text.
 
 Screenshots and video thumbnails live in `public/tools/arrumo/static/media/` and are stored with Git LFS (run `git lfs install` before cloning). Use the same file for all three languages unless the screenshot is about wording. Reference them from Markdown as `/tools/arrumo/static/media/...`. Link a video by its thumbnail: `[![Title](/tools/arrumo/static/media/videos/<name>.webp)](https://youtu.be/<id>)`; a play badge marks it.

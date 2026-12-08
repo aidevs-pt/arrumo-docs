@@ -37,3 +37,9 @@ jobs:
             done
           done
           exit $status
+      - name: Check that the sitemap and llms.txt list stable pages only
+        run: |
+          if grep -l "/tools/arrumo/docs/beta" out/sitemap.xml out/*/tools/arrumo/llms.txt out/*/tools/arrumo/llms-full.txt; then
+            echo "Beta pages are listed in the files above"; exit 1
+          fi
+          grep -q 'name="robots" content="noindex' out/en/tools/arrumo/docs/beta.html
