@@ -1,0 +1,17 @@
+{
+  "title": "Plugins oficiais",
+  "description": "Agentes e fornecedores de media",
+  "icon": "Puzzle",
+  "root": true,
+  "pages": [
+    "index",
+    "auto-dubbing",
+    "canvas",
+    "claude-code",
+    "codex",
+    "elevenlabs",
+    "gemini",
+    "higgsfield",
+    "openai"
+  ]
+}

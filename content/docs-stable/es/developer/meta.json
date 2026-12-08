@@ -1,0 +1,14 @@
+{
+  "title": "Desarrollar con Arrumo",
+  "description": "CLI, MCP, A2A y complementos",
+  "icon": "Code",
+  "root": true,
+  "pages": [
+    "index",
+    "connect",
+    "agent-skill",
+    "first-plugin",
+    "reference",
+    "sdk"
+  ]
+}

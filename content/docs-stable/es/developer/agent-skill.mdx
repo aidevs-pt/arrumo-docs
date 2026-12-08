@@ -1,0 +1,41 @@
+---
+title: "Deja que un agente maneje Arrumo"
+description: "Carga la skill de Arrumo en Claude Code o Codex para que edite con las herramientas MCP de Arrumo."
+icon: BrainCircuit
+---
+
+Arrumo incluye una skill para agentes, [`skills/arrumo/SKILL.md`](https://github.com/aidevs-pt/arrumo-video-editor/blob/main/skills/arrumo/SKILL.md), que enseña a un agente externo a trabajar con Arrumo como un editor cuidadoso: mirar el material, preguntar, confirmar un plan, poner en cola una generación, revisar cada etapa con notas concretas y guardar lo aprendido como comentarios del espacio de trabajo.
+
+## Instálala
+
+1. En Arrumo, abre **Ajustes › Agente › Conecta tu agente** y pulsa **Configurar** junto a Claude Code o Codex. Arrumo muestra lo que va a cambiar, instala la skill de esta versión y añade su servidor MCP. Después, empieza una sesión nueva del agente. **Actualizar** aparece cuando la skill es de otra versión de Arrumo, y **Quitar** solo quita lo que añadió Arrumo.
+2. O, en Claude Code, instala la skill como plugin y [conecta el servidor MCP](connect.mdx):
+
+```text
+/plugin marketplace add aidevs-pt/arrumo-video-editor
+/plugin install arrumo@arrumo
+```
+
+3. O a mano: [conecta el agente al servidor MCP de Arrumo](connect.mdx) y copia la carpeta `skills/arrumo` en la carpeta de skills del agente, `~/.claude/skills/arrumo` para Claude Code o `~/.agents/skills/arrumo` para Codex.
+
+Después, pide al agente que haga un vídeo; cargará la skill cuando la tarea encaje. Para cualquier otro agente, **Copiar instrucciones** en la misma sección de los Ajustes te da un texto para pegar en su chat.
+
+## Lo que Arrumo ya hace
+
+La skill indica al agente que no repita el trabajo que hace Arrumo: Arrumo transcribe el material, muestra a su agente los tiempos de cada frase, evita cortar palabras, suaviza el audio de cada corte e iguala el volumen final a -14 LUFS.
+
+## Guías de edición
+
+El agente de cada paso de producción sigue una guía breve con notas de oficio: escribir el guion, planificar los recursos visuales, diseñar animaciones, dirigir el aspecto y el movimiento, cortar el material, hacer el storyboard, elegir cortes verticales, escribir los textos de publicación y revisar un montaje. La guía va en las instrucciones del paso, separada del brief del creador, y el brief y el feedback aprendido tienen prioridad. Los agentes externos leen las mismas guías con `list_editing_guides` y `get_editing_guide` (CLI `list-editing-guides` y `editing-guide <id>`), para que sus notas de revisión y el agente de Arrumo vayan en la misma dirección.
+
+Una guía de dirección fija el aspecto y el movimiento antes de diseñar nada: lo tranquilo o enérgico, suave o nítido que debe sentirse el vídeo, y cómo se traducen palabras vagas como "limpio" o "con más fuerza" en cambios concretos. El paso del guion también indica el tipo de vídeo: explicativo o tutorial, historia con datos o resumen, vídeo de producto, lanzamiento o anuncio, vídeo vertical corto, persona hablando a cámara, entrevista o pódcast, pieza de títulos o tipografía, o corto animado. Los pasos de planificación y de vista previa añaden la guía de ese tipo, que termina con las comprobaciones que debe superar un vídeo terminado de ese tipo. Un vídeo que no encaja en ninguno, o una ejecución iniciada antes de que existieran los tipos, sigue solo las guías de cada paso.
+
+## Mirar un momento
+
+`render_frame_strip` dibuja fotogramas espaciados de hasta 120 segundos de vídeo sobre su forma de onda en un PNG nuevo y devuelve el tiempo de cada fotograma. Acepta un recurso de material (`assetId`), el vídeo final de una ejecución (`runId`, `formatId`) o una de sus vistas previas (añade `previewAttempt`). Los agentes que leen imágenes lo usan para comprobar un corte, una unión o una superposición en un momento de decisión. En la CLI es `render-frame-strip <workspace-id> <video-asset-id> <start> <end> <destination-png>`.
+
+## Medir un tramo
+
+`analyze_media` responde a una pregunta sobre hasta 180 segundos de un vídeo o un sonido: `pauses` (tramos por debajo de -35 dB durante un cuarto de segundo o más), `sceneChanges` (dónde cambia de plano la imagen, con su intensidad), `beats` (el tempo de la música, la seguridad de la medida y el tiempo de cada pulso, o ninguno cuando no hay un pulso claro), `loudness` (LUFS integrados y de corto plazo por segundo) o `said` (frases con su tiempo, de la transcripción del material). Recibe `about`, `start` y `end` con un recurso de la biblioteca (`assetId`), el vídeo final de una ejecución (`runId`, `formatId`) o una de sus vistas previas (añade `previewAttempt`). En la CLI es `analyze-media <workspace-id> <asset-id> <about> <start> <end>`.
+
+Mientras corta el material, el agente puede hacer las mismas preguntas entre rondas sobre el material, las vistas previas y la música de la ejecución, también cuando su complemento no acepta imágenes. La música se mide tal como suena bajo el vídeo, desde su primer sonido. El agente también puede enviar su respuesta con fotogramas o preguntas sobre `draft`: Arrumo renderiza esa respuesta entera a 480 píxeles con el render real, sin animaciones nuevas, líneas de voz nuevas ni voces aún sin limpiar, responde sobre ella y no guarda nada. Puede pedir dos borradores por corte.

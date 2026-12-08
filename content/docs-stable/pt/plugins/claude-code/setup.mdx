@@ -1,0 +1,168 @@
+---
+title: "Configura Claude Code no Arrumo"
+description: "Instala o Claude Code, inicia sessão com o teu plano do Claude e escolhe o que o agente pode fazer enquanto edita os teus vídeos."
+icon: Bot
+---
+
+O Claude Code redige guiões, planeia recursos, desenha animações e traduz legendas com o teu plano do Claude. Para gerar imagens precisas de uma chave da [OpenAI](../openai/images.mdx) ou do [Gemini](../gemini/images.mdx).
+
+## Configura-o
+
+Precisas de um plano Claude Pro, Max, Team ou Enterprise, ou de uma conta da Anthropic Console. As contas gratuitas do Claude não podem usar o Claude Code. É o teu primeiro agente? [Liga um agente](../../user/agents.mdx) explica o que fazem.
+
+<Steps>
+<Step>
+
+### Instala o Claude Code
+
+Abre um terminal, cola o comando para o teu computador e prime Enter. Não precisa de permissões de administrador e mantém o Claude Code atualizado sozinho.
+
+<Tabs groupId="os" persist items={["Windows", "macOS", "Linux"]}>
+<Tab value="Windows">
+
+Abre o menu **Iniciar**, escreve `PowerShell` e abre o **Windows PowerShell**. Depois cola:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+![Instalar o Claude Code no PowerShell](/tools/arrumo/static/media/agents/claude-install-windows.webp)
+
+O Claude Code precisa do Windows 10 de 64 bits (versão 1809) ou posterior. O Git para Windows é opcional.
+
+</Tab>
+<Tab value="macOS">
+
+Abre o **Terminal** em **Aplicações › Utilitários**, ou procura-o com o Spotlight. Depois cola:
+
+```sh
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+![Instalar o Claude Code no Terminal do macOS](/tools/arrumo/static/media/agents/claude-install-macos.webp)
+
+</Tab>
+<Tab value="Linux">
+
+Abre o teu terminal, por exemplo com **Ctrl+Alt+T** no Ubuntu. Depois cola:
+
+```sh
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+![Instalar o Claude Code num terminal Linux](/tools/arrumo/static/media/agents/claude-install-linux.webp)
+
+Não acrescentes `sudo`: o Claude Code instala-se na tua própria pasta pessoal.
+
+</Tab>
+</Tabs>
+
+**Claude Code successfully installed!** e a linha **Location** indicam que funcionou. Se o instalador mostrar **Setup notes** sobre o teu `PATH`, isso só afeta escrever `claude` num terminal; o Arrumo pode usá-lo na mesma (consulta [Se o Arrumo não o encontrar](#se-o-arrumo-não-o-encontrar)). O [guia de instalação](https://code.claude.com/docs/en/setup) da Anthropic indica outras formas de o instalar.
+
+</Step>
+<Step>
+
+### Inicia sessão
+
+No mesmo terminal, executa:
+
+```sh
+claude auth login
+```
+
+O teu navegador abre a página de início de sessão da Anthropic. Inicia sessão com a tua conta do Claude e aprova o acesso; depois podes fechar o separador. Para confirmar, executa `claude auth status`: mostra `"loggedIn": true`.
+
+Inicias sessão na própria página da Anthropic. O Arrumo nunca vê a tua palavra-passe nem os tokens da tua conta.
+
+</Step>
+<Step>
+
+### Escolhe-o no Arrumo
+
+Abre o Arrumo. No primeiro passo da configuração, o Claude Code mostra **CLI do agente encontrada**; escolhe **Usar Claude Code**. Se o Arrumo já estava aberto enquanto o instalavas, escolhe **Verificar novamente** (a seta circular).
+
+![Claude Code e Codex encontrados durante a configuração](/tools/arrumo/static/media/agents/agent-found.webp)
+
+Já o configuraste? Escolhe o Claude Code em **Definições › Agente** e guarda.
+
+</Step>
+<Step>
+
+### Verifica a sessão
+
+Em **Definições › Agente**, escolhe **Verificar sessão**. **A CLI indica uma sessão local.** significa que está tudo pronto. A verificação não inicia nenhuma edição nem usa o teu plano.
+
+![Definições › Agente com o Claude Code encontrado e com sessão iniciada](/tools/arrumo/static/media/agents/settings-claude-code.webp)
+
+</Step>
+</Steps>
+
+### Se o Arrumo não o encontrar
+
+O Arrumo procura o `claude` nas tuas pastas de programas habituais, nas que a tua shell de sessão acrescenta e em `~/.local/bin` (`%USERPROFILE%\.local\bin` no Windows), onde o instalador oficial o coloca, mesmo quando abres o Arrumo a partir da Dock, do Finder ou de um lançador do ambiente de trabalho.
+
+- Instalaste-o com o Arrumo aberto? Escolhe **Verificar novamente**.
+- Continua a dizer **CLI do agente não encontrada**? Escolhe **Escolher o programa…** (o botão da pasta durante a configuração) e seleciona o ficheiro que o instalador indicou em **Location**:
+  - Windows: `C:\Users\<tu>\.local\bin\claude.exe`. A pasta `.local` pode estar oculta; escreve o caminho na caixa de diálogo.
+  - macOS e Linux: `~/.local/bin/claude`. Prime **Cmd+Shift+.** no macOS, ou **Ctrl+H** no Linux, para ver as pastas ocultas.
+- **A CLI não confirmou a sessão.** significa que o Claude Code não tem sessão iniciada: volta a executar `claude auth login` e escolhe **Verificar sessão**.
+
+## Definições
+
+Aparecem em **Definições › Agente** para todos os espaços de trabalho, ou para um em **Aplica-se a**. Cada vídeo mantém as definições com que começou, por isso ao repeti-lo pode ser reproduzido.
+
+<TypeTable
+  type={{
+    "Escrever ficheiros e executar comandos": {
+      description: "Deixa o agente escrever os seus próprios scripts e ficheiros e executar comandos enquanto trabalha num vídeo. Os ficheiros ficam numa pasta de trabalho desse vídeo até estar concluído.",
+      type: "ativado ou desativado",
+      default: "ativado",
+    },
+    "Pesquisa na web": {
+      description: "Deixa o agente pesquisar na web enquanto trabalha, para factos, preços e tendências.",
+      type: "ativado ou desativado",
+      default: "desativado",
+    },
+    "Modelo": {
+      description: "O modelo do Claude para o agente deste espaço de trabalho. O Opus dá os melhores guiões e montagens; escolhe `sonnet` para execuções mais rápidas ou se o teu plano não incluir o Opus.",
+      type: "texto",
+      default: "opus",
+    },
+    "Esforço de raciocínio": {
+      description: "Quanto o agente pensa antes de responder. Mais esforço dá melhores guiões e edições, mas demora mais.",
+      type: "low, medium, high, xhigh, max",
+      default: "medium",
+    },
+    "Usar os meus plugins instalados": {
+      description: "Deixa o agente usar a tua própria configuração do Claude Code: os plugins, skills, servidores de ferramentas (MCP) e hooks que instalaste. Podem ver o material do espaço que o agente recebe, por isso ativa-o só para os que forem de confiança.",
+      type: "ativado ou desativado",
+      default: "desativado",
+    },
+  }}
+/>
+
+## Verifica a ligação
+
+Na CLI do editor, indica o caminho para uma base de dados local e o identificador deste plugin.
+
+```sh
+arrumo-workspaces ./workspaces.sqlite agent-login-status claude-code
+```
+
+O estado confirmed indica que a CLI aceitou a verificação. Se o Arrumo devolver unavailable, verifica se a CLI está instalada ou escolhe o ficheiro do programa nas Definições. Se devolver unconfirmed, inicia sessão seguindo o guia oficial e volta a verificar. Um tempo de espera excedido ou um erro indica que a verificação não foi concluída.
+
+## Escrever ficheiros e executar comandos
+
+**Escrever ficheiros e executar comandos**, em Definições › Agente, está ativo por predefinição. Enquanto trabalha num vídeo, o Claude Code aceita as edições (`--permission-mode acceptEdits`) e pode usar Read, Write, Edit, Glob, Grep e Bash, além de WebSearch e WebFetch quando **Pesquisa na web** está ativa. Trabalha numa pasta que o Arrumo cria para esse vídeo e apaga quando o vídeo termina, falha ou é cancelado.
+
+Se o desativares, o Claude Code corre em modo restrito (`--restricted`), com os hooks desativados e sem ferramentas de ficheiros nem de terminal, e só lê o que o Arrumo lhe envia.
+
+**Usar os meus plugins instalados** funciona nos dois modos e está desativado por predefinição. Desativado, o Claude Code arranca em modo seguro (`--safe-mode`) sem servidores MCP, por isso os teus plugins, skills, servidores de ferramentas e hooks não são carregados. Ativo, aplica-se a tua própria configuração do Claude Code.
+
+## Traduz as legendas
+
+Consulta [a tradução de legendas](https://github.com/aidevs-pt/arrumo-plugin-claude-code/blob/main/README.md#translate-subtitles) para usares este plugin como tradutor do Auto-Dubbing. O tradutor envia para Claude Code o texto das legendas selecionadas e o idioma de destino. O processo preserva as marcas temporais originais.
+
+## Perguntas de seguimento
+
+Quando o Claude Code pede ao Arrumo material do espaço de trabalho, como o guião de um vídeo anterior, o Arrumo responde na mesma sessão do Claude Code só com esse material, para que o pedido não seja enviado nem pago duas vezes. Estas sessões ficam no histórico do Claude Code (`claude --resume`); as execuções pontuais não guardam nenhuma.

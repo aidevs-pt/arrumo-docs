@@ -1,0 +1,14 @@
+{
+  "title": "Referencia",
+  "icon": "BookOpen",
+  "pages": [
+    "index",
+    "build",
+    "workspaces",
+    "runs",
+    "rendering",
+    "motion",
+    "plugins",
+    "transports"
+  ]
+}
