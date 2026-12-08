@@ -1,0 +1,19 @@
+{
+  "title": "Usar Arrumo",
+  "description": "Haz vídeos con Arrumo",
+  "icon": "Clapperboard",
+  "root": true,
+  "pages": [
+    "index",
+    "install",
+    "agents",
+    "tutorials",
+    "---[BookOpen]Guías---",
+    "brand",
+    "animations",
+    "first-video",
+    "media",
+    "settings",
+    "troubleshooting"
+  ]
+}

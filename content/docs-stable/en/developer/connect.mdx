@@ -1,0 +1,130 @@
+---
+title: "Connect to Arrumo"
+description: "Connect your agent to the installed app over MCP, the command line or A2A."
+icon: Cable
+---
+
+## Find the program
+
+Arrumo installs `arrumo-workspaces` beside the app. It serves the command line, MCP and A2A, with the same rules and approvals as the app. Nothing needs compiling. The easiest way to connect an agent is the guide in the app, **Settings › Agent › Connect your agent**. It sets up Claude Code or Codex in one click, and for any other agent it shows this computer's exact program path and MCP configuration, with copy buttons.
+
+![Settings, Agent, Connect your agent: one-click set-up for Claude Code and Codex, the program path and the MCP configuration](/tools/arrumo/static/media/app/connect-agent.webp)
+
+To write it by hand, the program is in these places by default:
+
+| System | Program |
+| --- | --- |
+| Linux (deb or rpm) | `/usr/bin/arrumo-workspaces`, already on the PATH |
+| macOS | `/Applications/Arrumo AI Video Editor.app/Contents/MacOS/arrumo-workspaces` |
+| Windows, setup `.exe` (the default) | `C:\Users\<YOUR_USER>\AppData\Local\Arrumo AI Video Editor\arrumo-workspaces.exe` |
+| Windows, `.msi` | `C:\Program Files\Arrumo AI Video Editor\arrumo-workspaces.exe` |
+
+- If you installed Arrumo in another folder, the guide in the app shows the right path.
+- The AppImage can't share the program, because its files disappear when Arrumo closes. Install the deb or rpm package to connect an agent.
+- Releases after 0.1.17 include the program. If yours doesn't, update Arrumo.
+- Without a database path, the program uses the app's own database. Open Arrumo once first so that database exists.
+- Videos are made by the app's workers. When your agent queues, resumes or reviews a run with Arrumo closed, the program opens it and waits until it is ready.
+
+## Set up your agent
+
+**Settings › Agent › Connect your agent** sets up Claude Code or Codex in one click. It installs the Arrumo skill and adds the MCP server below, and shows what it will change first. It never replaces an `arrumo` skill or server it didn't add without asking, and **Remove** takes out only what it added. For any other agent, **Copy prompt** gives instructions you can paste into its chat. Arrumo's own production runs can't use the program, so an agent Arrumo runs never reviews its own work.
+
+## MCP
+
+Add a stdio MCP server that runs the program with `mcp`. On macOS and Windows, put the full path in `command`. In JSON, double each backslash of a Windows path, as in `"C:\\Program Files\\Arrumo AI Video Editor\\arrumo-workspaces.exe"`.
+
+```json
+{
+  "mcpServers": {
+    "arrumo": {
+      "command": "/usr/bin/arrumo-workspaces",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+To try it from a POSIX shell, this session lists the tools and calls `list_workspaces`. Read the final response's `result.structuredContent.workspaces`.
+
+```sh
+arrumo=/usr/bin/arrumo-workspaces
+cat <<'JSON' | "$arrumo" mcp
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"arrumo-quickstart","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_workspaces","arguments":{}}}
+JSON
+```
+
+Calls run side by side, so a quick read answers while a render or an animation design is still working. Calls that change the same item, such as one animation, asset, run, draft or setting, take turns in the order they arrived, and at most three animations are designed at once. Send `_meta.progressToken` with a long call and Arrumo sends a `notifications/progress` message about every 10 seconds saying what it is doing and for how long. The A2A server answers requests side by side the same way. A workspace an agent creates appears in the open app within a few seconds.
+
+## Command line
+
+Commands print JSON. Keep a workspace ID for operations that take a workspace scope. Run the program with no arguments to list every command.
+
+```sh
+"$arrumo" list
+"$arrumo" create "Studio"
+```
+
+## A2A
+
+The A2A server binds to loopback. It reads the bearer token from stdin and prints its endpoint. This example keeps the token inside a local Python process and shuts down the server after the query.
+
+```sh
+python3 - "$arrumo" <<'PYTHON'
+import json, secrets, subprocess, sys
+from urllib.request import Request, urlopen
+
+(arrumo,) = sys.argv[1:]
+token = secrets.token_hex(32)
+with subprocess.Popen(
+    [arrumo, "a2a", "0"],
+    stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+) as server:
+    try:
+        server.stdin.write(token + "\n")
+        server.stdin.close()
+        endpoint = server.stdout.readline().strip()
+        body = {"jsonrpc": "2.0", "id": 1, "method": "SendMessage",
+                "params": {"message": {
+                    "messageId": "arrumo-quickstart", "role": "ROLE_USER",
+                    "parts": [{"data": {"operation": "list_workspaces", "arguments": {}}}],
+                }}}
+        request = Request(endpoint, json.dumps(body).encode(), {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+            "A2A-Version": "1.0",
+        })
+        with urlopen(request, timeout=10) as response:
+            data = json.load(response)["result"]["message"]["parts"][0]["data"]
+            print(json.dumps(data["result"], indent=2))
+    finally:
+        server.terminate()
+PYTHON
+```
+
+For operation names and schemas, send the same message with `list_operations`. Anyone with the bearer token can act with the local operator's database permissions.
+
+## Another database
+
+Pass a database path before the command to work on another database, such as a test copy. Only the app's own database opens the app; other databases never do.
+
+```sh
+database="$(mktemp -d)/workspaces.sqlite"
+"$arrumo" "$database" create "Studio"
+"$arrumo" "$database" list
+```
+
+## Build from source
+
+Contributors can build the program from the editor repository. Core-only mode builds it without the default plugin checkouts.
+
+```sh
+ARRUMO_CORE_ONLY=1 cargo build --locked -p arrumo-workspaces
+arrumo="$PWD/target/debug/arrumo-workspaces"
+```
+
+## Reference
+
+See the [editor reference](https://github.com/aidevs-pt/arrumo-video-editor/blob/main/README.md) for generation, review, media, and plugin commands. See the [Plugin SDK](https://github.com/aidevs-pt/arrumo-plugin-sdk) for plugin authoring and the [official plugins](../plugins/index.mdx) for default plugin repositories and release metadata.

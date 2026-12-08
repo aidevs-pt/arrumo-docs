@@ -9,7 +9,8 @@
     "types:check": "next typegen && tsc --noEmit",
     "lint": "biome check",
     "format": "biome format --write",
-    "check:locales": "node scripts/check-locales.mjs"
+    "check:locales": "node scripts/check-locales.mjs",
+    "docs:promote": "node scripts/promote-docs.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",

@@ -1,0 +1,55 @@
+---
+title: "Cria uma biblioteca de animações"
+description: "Gera animações reutilizáveis com a tua marca, como um separador do logótipo, um cartão final e um oráculo, que o agente coloca em qualquer vídeo."
+icon: Sparkles
+---
+
+**Animações** guarda sobreposições e transições que o agente pode reutilizar em qualquer vídeo. Cada uma tem uma pré-visualização em ciclo, uma folha de miniaturas com seis momentos e uma nota sobre quando a usar. Se criares algumas antes do teu primeiro vídeo, todos os teus vídeos terão a mesma abertura, o mesmo fecho e os mesmos oráculos.
+
+## Gera uma animação
+
+![A página Animações: oráculos, separadores do logótipo e cartões finais, cada um com a sua pré-visualização em ciclo](/tools/arrumo/static/media/app/animations-library.webp)
+
+Abre **Animações** na barra lateral e escolhe **Gerar**. Em **O que deve mostrar?**, descreve a peça em palavras simples: o que aparece, que cores e logótipos da marca, o ritmo e onde vai ser usada. O agente desenha-a com as cores, os tipos de letra e os recursos da tua marca, e o Arrumo renderiza a pré-visualização. Pode demorar alguns minutos.
+
+Três peças de que a maioria dos espaços precisa, com pedidos que funcionaram bem:
+
+- **Separador do logótipo**: «Cerca de 3 segundos, para abrir ou fechar um vídeo: num degradé de Tinta para Carvão, a marca sobe com uma sombra suave e depois o logótipo de texto aparece ao lado como cartão branco arredondado. Calmo, com muito espaço e sem outro texto.»
+- **Cartão final**: «Cerca de 6 segundos em fundo Papel: a marca em cima, um título no tipo de letra dos títulos, uma linha curta de texto e o logótipo com o URL como apelo à ação. Entradas escalonadas e suaves, centradas.»
+- **Oráculo** (um modelo de estilo): «Cerca de 5 segundos, para identificar um tema ou quem fala: um cartão Carvão arredondado com sombra suave que entra pela esquerda na zona segura inferior esquerda, com uma linha de título branca e uma linha de texto Névoa. Sem som.»
+
+Chama às cores os nomes que estão na tua página **Marca**, e aos logótipos os nomes dos recursos da marca. O agente coloca esses ficheiros tal como são.
+
+## Revê-a e altera-a
+
+![Os detalhes de uma animação: a pré-visualização em ciclo e quando a usar](/tools/arrumo/static/media/app/animations-detail.webp)
+
+Abre um elemento para reproduzir a pré-visualização e ler a nota de utilização. Se algo não estiver bem, escolhe **Alterar** e diz só o que deve mudar, como «mantém o cartão final mais um segundo» ou «torna o cartão do logótipo mais pequeno». O agente atualiza o elemento no lugar e guarda como era em **Versões**: abre uma versão para a comparar e escolhe **Recuperar a versão** para a restaurar. **Duplicar elemento** copia um elemento, por exemplo para mudar a nota de utilização para outro fim.
+
+Para retirar vários elementos de uma vez, escolhe **Selecionar**, marca-os (ou **Selecionar todas**) e escolhe **Apagar**; depois escreve a frase indicada para confirmar. Os ficheiros continuam em **Recursos**, e os vídeos que já os usaram mantêm-nos.
+
+### Modelos
+
+Um elemento cujo texto muda de vídeo para vídeo, como um oráculo ou um cartão de capítulo, pode ser um modelo. O painel dele mostra **O que cada vídeo preenche**: cada campo com um exemplo, o limite e o que fazer e evitar. Quando um vídeo o usa, o agente preenche os campos e o Arrumo renderiza esse uso com a sua própria pré-visualização, enquanto a biblioteca mantém o original. A revisão de um vídeo mostra cada uso com **Preenchido para este uso**.
+
+## Camadas de tela e componentes
+
+Com o plugin **Canvas layers** ativo, o agente também pode desenhar partes de uma animação como pequenas páginas web: cenas 3D, gráficos que se constroem com os teus números, partículas, mapas de rotas, animações Lottie e efeitos de shader. O Arrumo desenha-as fotograma a fotograma num navegador isolado, sem rede, sem ficheiros e sem acesso ao resto do Arrumo, com as cores e os tipos de letra da tua marca. O [plugin Canvas layers](../plugins/canvas/canvas-layers.mdx) explica a transferência, feita uma única vez.
+
+Um **componente** é uma peça para estas camadas que outras animações importam depois, como uma explosão de confettis ou um varrimento de luz nas tuas cores. Escolhe **Gerar**, marca **Componente reutilizável** em **O que criar** e descreve o que deve fazer e que opções deve ter. O Arrumo renderiza uma demonstração. O painel de um componente mostra a demonstração, o **Caminho de importação**, as **Opções** e **Ver código** (só leitura). Para o alterar, usa **Alterar**: as animações feitas antes mantêm a versão com que foram feitas. **Mostrar** filtra a biblioteca por **Animações e transições** ou **Componentes**.
+
+## Quem a pode usar
+
+**Visibilidade** filtra a biblioteca por todo o espaço ou por um perfil. Os elementos criados para o espaço estão disponíveis para todos os perfis. Para dar a outros perfis um elemento de um perfil, usa **Partilhar com perfis**.
+
+## Nos vídeos
+
+![Revisão das animações de um vídeo: cada uma com a sua pré-visualização e a descrição do agente](/tools/arrumo/static/media/app/review-animations.webp)
+
+No passo de recursos de um vídeo, o agente coloca tal como são os elementos da biblioteca que encaixam no guião, como o separador na abertura e o cartão final no fecho. Para tudo o que tem palavras que mudam de vídeo para vídeo, como os oráculos, desenha animações novas e segue a composição, as cores, os tipos de letra e o ritmo das peças da tua biblioteca que fazem o mesmo.
+
+Por isso, deixa na biblioteca os elementos com texto fixo, e trata peças como um oráculo como modelos de estilo: diz na nota de utilização que as palavras são de exemplo.
+
+## Com um agente
+
+Os agentes podem fazer o mesmo através do MCP, da linha de comandos ou do A2A: `generate_motion_library_item` recebe o pedido (e `basedOn` para alterar um elemento existente), e `list_motion_library`, `duplicate_motion_library_item` e `set_motion_library_shares` gerem a biblioteca. `list_motion_library_versions` e `restore_motion_library_version` tratam das versões, `get_motion_template_inputs` lê os campos de um modelo e `generate_canvas_component` cria um componente. `get_canvas_renderer`, `install_canvas_renderer` e `remove_canvas_renderer` gerem a transferência da tela. A [referência de animação](../developer/reference/motion.mdx) descreve as camadas, formas e tipos de letra que uma animação pode usar.

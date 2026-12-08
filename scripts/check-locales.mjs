@@ -2,7 +2,8 @@
 import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const root = "content/docs";
+// Both versions: the stable snapshot and the beta that pages are written in.
+const roots = ["content/docs", "content/docs-stable"];
 const languages = ["en", "es", "pt"];
 
 function files(dir) {
@@ -12,18 +13,21 @@ function files(dir) {
   });
 }
 
-const sets = languages.map(
-  (lang) =>
-    new Set(
-      files(join(root, lang)).map((path) => relative(join(root, lang), path)),
-    ),
-);
-const all = new Set(sets.flatMap((set) => [...set]));
 const missing = [];
-for (const path of all) {
-  languages.forEach((lang, index) => {
-    if (!sets[index].has(path)) missing.push(`${lang}/${path}`);
-  });
+for (const root of roots) {
+  const sets = languages.map(
+    (lang) =>
+      new Set(
+        files(join(root, lang)).map((path) => relative(join(root, lang), path)),
+      ),
+  );
+  const all = new Set(sets.flatMap((set) => [...set]));
+  for (const path of all) {
+    languages.forEach((lang, index) => {
+      if (!sets[index].has(path)) missing.push(`${root}/${lang}/${path}`);
+    });
+  }
+  console.log(`${root}: ${all.size} files in each of ${languages.join(", ")}.`);
 }
 if (missing.length) {
   console.error(
@@ -31,4 +35,3 @@ if (missing.length) {
   );
   process.exit(1);
 }
-console.log(`${all.size} files in each of ${languages.join(", ")}.`);

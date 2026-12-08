@@ -36,6 +36,9 @@ pnpm build
 - **Every page exists in English, Spanish and Portuguese** with the same file name
   (`content/docs/<language>/`). If you can only write one language, say so in the pull request
   and we will translate it.
+- **Write in `content/docs/`**, which is published as the beta docs. `content/docs-stable/` is a
+  copy made at each stable release; change it only for a fix that applies to the current stable
+  version, together with the same change in `content/docs/`.
 - **Link pages with relative file paths** (`../plugins/index.mdx`) so links stay in the reader's
   language.
 - **Screenshots are WebP** under `public/tools/arrumo/static/media/`, taken from the real app.

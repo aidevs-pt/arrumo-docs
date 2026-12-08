@@ -1,0 +1,130 @@
+---
+title: "Liga-te ao Arrumo"
+description: "Liga o teu agente à app instalada por MCP, pela linha de comandos ou por A2A."
+icon: Cable
+---
+
+## Encontra o programa
+
+O Arrumo instala o `arrumo-workspaces` ao lado da app. Serve a linha de comandos, o MCP e o A2A, com as mesmas regras e aprovações da app. Não é preciso compilar nada. A forma mais fácil de ligar um agente é o guia da app, **Definições › Agente › Liga o teu agente**. Configura o Claude Code ou o Codex com um clique e, para qualquer outro agente, mostra o caminho exato do programa e a configuração MCP deste computador, com botões para copiar.
+
+![Definições, Agente, Liga o teu agente: configuração com um clique para o Claude Code e o Codex, o caminho do programa e a configuração MCP](/tools/arrumo/static/media/app/connect-agent.webp)
+
+Para o escreveres à mão, o programa está por predefinição nestes locais:
+
+| Sistema | Programa |
+| --- | --- |
+| Linux (deb ou rpm) | `/usr/bin/arrumo-workspaces`, já no PATH |
+| macOS | `/Applications/Arrumo AI Video Editor.app/Contents/MacOS/arrumo-workspaces` |
+| Windows, instalador `.exe` (predefinido) | `C:\Users\<O_TEU_UTILIZADOR>\AppData\Local\Arrumo AI Video Editor\arrumo-workspaces.exe` |
+| Windows, `.msi` | `C:\Program Files\Arrumo AI Video Editor\arrumo-workspaces.exe` |
+
+- Se instalaste o Arrumo noutra pasta, o guia da app mostra o caminho certo.
+- A AppImage não pode partilhar o programa, porque os seus ficheiros desaparecem quando o Arrumo fecha. Instala o pacote deb ou rpm para ligar um agente.
+- As versões posteriores à 0.1.17 incluem o programa. Se a tua não o tiver, atualiza o Arrumo.
+- Sem um caminho de base de dados, o programa usa a base de dados da app. Abre o Arrumo uma vez antes, para que ela exista.
+- Os vídeos são feitos pelos processos da app. Quando o teu agente põe na fila, retoma ou revê uma execução com o Arrumo fechado, o programa abre-o e espera que esteja pronto.
+
+## Configura o teu agente
+
+**Definições › Agente › Liga o teu agente** configura o Claude Code ou o Codex com um clique. Instala a skill do Arrumo e adiciona o servidor MCP abaixo, e antes mostra o que vai mudar. Nunca substitui sem perguntar uma skill ou um servidor `arrumo` que não adicionou, e **Remover** só tira o que adicionou. Para qualquer outro agente, **Copiar instruções** dá-te um texto para colar no chat dele. As execuções de produção do Arrumo não podem usar o programa, por isso um agente que o Arrumo executa nunca revê o seu próprio trabalho.
+
+## MCP
+
+Adiciona um servidor MCP por stdio que execute o programa com `mcp`. No macOS e no Windows, põe o caminho completo em `command`. Em JSON, duplica cada barra invertida de um caminho do Windows, como em `"C:\\Program Files\\Arrumo AI Video Editor\\arrumo-workspaces.exe"`.
+
+```json
+{
+  "mcpServers": {
+    "arrumo": {
+      "command": "/usr/bin/arrumo-workspaces",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Para experimentar numa shell POSIX, esta sessão lista as ferramentas e chama `list_workspaces`. Consulta `result.structuredContent.workspaces` na última resposta.
+
+```sh
+arrumo=/usr/bin/arrumo-workspaces
+cat <<'JSON' | "$arrumo" mcp
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"arrumo-quickstart","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_workspaces","arguments":{}}}
+JSON
+```
+
+As chamadas correm em simultâneo, por isso uma leitura rápida responde enquanto uma renderização ou o desenho de uma animação continua a decorrer. As chamadas que alteram o mesmo elemento, como uma animação, um recurso, uma execução, um rascunho ou uma definição, esperam a sua vez pela ordem em que chegaram, e são desenhadas no máximo três animações ao mesmo tempo. Envia `_meta.progressToken` com uma chamada longa e o Arrumo envia uma mensagem `notifications/progress` mais ou menos a cada 10 segundos a dizer o que está a fazer e há quanto tempo. O servidor A2A responde aos pedidos em simultâneo da mesma forma. Um espaço que um agente cria aparece na app aberta em poucos segundos.
+
+## Linha de comandos
+
+Os comandos devolvem JSON. Guarda o identificador do espaço de trabalho para as operações que o exigirem. Executa o programa sem argumentos para ver todos os comandos.
+
+```sh
+"$arrumo" list
+"$arrumo" create "Studio"
+```
+
+## A2A
+
+O servidor A2A escuta apenas na interface local. Lê o token bearer da entrada padrão e mostra o seu endereço. Este exemplo guarda o token dentro de um processo local de Python e termina o servidor depois da consulta.
+
+```sh
+python3 - "$arrumo" <<'PYTHON'
+import json, secrets, subprocess, sys
+from urllib.request import Request, urlopen
+
+(arrumo,) = sys.argv[1:]
+token = secrets.token_hex(32)
+with subprocess.Popen(
+    [arrumo, "a2a", "0"],
+    stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+) as server:
+    try:
+        server.stdin.write(token + "\n")
+        server.stdin.close()
+        endpoint = server.stdout.readline().strip()
+        body = {"jsonrpc": "2.0", "id": 1, "method": "SendMessage",
+                "params": {"message": {
+                    "messageId": "arrumo-quickstart", "role": "ROLE_USER",
+                    "parts": [{"data": {"operation": "list_workspaces", "arguments": {}}}],
+                }}}
+        request = Request(endpoint, json.dumps(body).encode(), {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+            "A2A-Version": "1.0",
+        })
+        with urlopen(request, timeout=10) as response:
+            data = json.load(response)["result"]["message"]["parts"][0]["data"]
+            print(json.dumps(data["result"], indent=2))
+    finally:
+        server.terminate()
+PYTHON
+```
+
+Para ver os nomes e esquemas das operações, envia a mesma mensagem com `list_operations`. Quem tiver o token bearer pode agir com as permissões de base de dados do utilizador local.
+
+## Outra base de dados
+
+Passa um caminho de base de dados antes do comando para trabalhar noutra, como uma cópia de teste. Só a base de dados da app abre a app; as outras nunca o fazem.
+
+```sh
+database="$(mktemp -d)/workspaces.sqlite"
+"$arrumo" "$database" create "Studio"
+"$arrumo" "$database" list
+```
+
+## Compila a partir do código
+
+Se contribuíres para o projeto, podes compilar o programa a partir do repositório do editor. O modo básico compila-o sem os repositórios dos plugins predefinidos.
+
+```sh
+ARRUMO_CORE_ONLY=1 cargo build --locked -p arrumo-workspaces
+arrumo="$PWD/target/debug/arrumo-workspaces"
+```
+
+## Referência
+
+Consulta a [referência do editor](https://github.com/aidevs-pt/arrumo-video-editor/blob/main/README.md) para os comandos de geração, revisão, multimédia e plugins. O [SDK de plugins](https://github.com/aidevs-pt/arrumo-plugin-sdk) explica como os criar e o [registo oficial](../plugins/index.mdx) liga aos repositórios e aos metadados das versões.

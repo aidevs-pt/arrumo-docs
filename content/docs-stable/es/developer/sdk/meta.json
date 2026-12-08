@@ -1,0 +1,13 @@
+{
+  "title": "Referencia del SDK de complementos",
+  "icon": "Package",
+  "pages": [
+    "index",
+    "manifest",
+    "packages",
+    "actions",
+    "adapters",
+    "agents",
+    "motion"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Plugin SDK reference",
+  "icon": "Package",
+  "pages": [
+    "index",
+    "manifest",
+    "packages",
+    "actions",
+    "adapters",
+    "agents",
+    "motion"
+  ]
+}
