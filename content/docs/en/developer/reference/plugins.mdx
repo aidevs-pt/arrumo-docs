@@ -113,7 +113,8 @@ returns the existing job. Reusing the UUID with changed input or scope fails.
 Read a job with `plugin-action-job <app|workspace-id> <job-id>`. Run a queued
 job with `process-plugin-action-job <app|workspace-id> <job-id>`. Processing
 checks the reviewed package again, retains the result, and can reclaim a job
-after its two-minute lease expires. MCP and A2A expose these as
+after its two-minute lease expires. A job that is running renews its lease, so
+only a job whose app was closed or killed while it ran is claimed again. MCP and A2A expose these as
 `queue_plugin_action_job`, `get_plugin_action_job`, and
 `process_plugin_action_job`. These jobs run declared Wasm actions in the
 existing sandbox. Job requests persist their input, so include only the data
@@ -135,7 +136,7 @@ it is available. To list jobs from the CLI, use
 
 ## Activity record
 
-Arrumo keeps a record, on the creator's computer, of what plugin code did. Each time the host runs a plugin's backend it adds one entry: the plugin, its package SHA-256, the action, the workspace, how the call ended, how long it took, how many bytes went in and out, and when. `outcome` is `answered`, `failed`, `out_of_time` or `out_of_work` (the call used up its work budget). `answered` means the code returned an answer, whatever the answer says.
+Arrumo keeps a record, on the creator's computer, of what plugin code did. Each time the host runs a plugin's backend it adds one entry: the plugin, its package SHA-256, the action, the workspace, how the call ended, how long it took, how many bytes went in and out, and when. `outcome` is `answered`, `failed`, `out_of_time`, `out_of_work` (the call used up its work budget), `out_of_disk` (it filled its folder, or the disk is nearly full) or `stopped` (the app stopped it: its plugin was removed, replaced or turned off while it ran, or its job was claimed again). `answered` means the code returned an answer, whatever the answer says.
 
 An entry holds no content: not the input, not the answer, and no error text. Entries stay after their plugin is removed. Each plugin keeps its 200 newest entries. A call for a plugin that is not installed or is turned off runs no code and leaves no entry.
 
