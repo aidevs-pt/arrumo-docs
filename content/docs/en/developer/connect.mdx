@@ -6,9 +6,9 @@ icon: Cable
 
 ## Find the program
 
-Arrumo installs `arrumo-workspaces` beside the app. It serves the command line, MCP and A2A, with the same rules and approvals as the app. Nothing needs compiling. The easiest way to connect an agent is the guide in the app, **Settings › Agent › Connect your agent**. It sets up Claude Code or Codex in one click, and for any other agent it shows this computer's exact program path and MCP configuration, with copy buttons.
+Arrumo installs `arrumo-workspaces` beside the app. It serves the command line, MCP and A2A, with the same rules and approvals as the app. Nothing needs compiling. Claude Code and Codex need nothing from you: Arrumo sets them up when it starts. For any other agent, the guide in the app, **Settings › Agent › Connect your agent**, shows this computer's exact program path and MCP configuration, with copy buttons.
 
-![Settings, Agent, Connect your agent: one-click set-up for Claude Code and Codex, the program path and the MCP configuration](/tools/arrumo/static/media/app/connect-agent.webp)
+![Settings, Agent, Connect your agent: Claude Code and Codex with the state of their set-up, the program path and the MCP configuration](/tools/arrumo/static/media/app/connect-agent.webp)
 
 To write it by hand, the program is in these places by default:
 
@@ -27,7 +27,19 @@ To write it by hand, the program is in these places by default:
 
 ## Set up your agent
 
-**Settings › Agent › Connect your agent** sets up Claude Code or Codex in one click. It installs the Arrumo skill and adds the MCP server below, and shows what it will change first. It never replaces an `arrumo` skill or server it didn't add without asking, and **Remove** takes out only what it added. For any other agent, **Copy prompt** gives instructions you can paste into its chat. Arrumo's own production runs can't use the program, so an agent Arrumo runs never reviews its own work.
+Arrumo sets up Claude Code and Codex by itself. A few seconds after it starts, it installs the Arrumo skill and adds the MCP server below in each of the two it finds on this computer. After Arrumo updates, it brings the skill up to date the same way. Start a new agent session after a change.
+
+It changes only what is its own:
+
+- An `arrumo` skill or MCP server that Arrumo didn't add stays as it is. The guide in the app offers to replace it, and asks first.
+- An agent that doesn't answer is left alone.
+- **Remove** takes out only what Arrumo added, and Arrumo doesn't set that agent up again until you press **Set up**.
+- After you move Arrumo to another folder, the agent's server still points at the old program. Press **Set up** to replace it.
+- A build from source and the AppImage aren't set up, because their program isn't in a lasting place.
+
+**Settings › Agent › Connect your agent** shows where each agent stands: **Skill and MCP server installed**, **Skill from another Arrumo version**, **Partly set up** or **Not set up**, with **Set up**, **Update** and **Remove** beside it. From the command line, `arrumo-workspaces keep-agents-set-up` does the same. It doesn't know which agents you removed in the app, so name the ones to leave alone after it, as in `keep-agents-set-up codex`.
+
+For any other agent, **Copy prompt** gives instructions you can paste into its chat. Arrumo's own production runs can't use the program, so an agent Arrumo runs never reviews its own work.
 
 ## MCP
 

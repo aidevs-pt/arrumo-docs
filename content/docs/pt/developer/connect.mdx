@@ -6,9 +6,9 @@ icon: Cable
 
 ## Encontra o programa
 
-O Arrumo instala o `arrumo-workspaces` ao lado da app. Serve a linha de comandos, o MCP e o A2A, com as mesmas regras e aprovações da app. Não é preciso compilar nada. A forma mais fácil de ligar um agente é o guia da app, **Definições › Agente › Liga o teu agente**. Configura o Claude Code ou o Codex com um clique e, para qualquer outro agente, mostra o caminho exato do programa e a configuração MCP deste computador, com botões para copiar.
+O Arrumo instala o `arrumo-workspaces` ao lado da app. Serve a linha de comandos, o MCP e o A2A, com as mesmas regras e aprovações da app. Não é preciso compilar nada. O Claude Code e o Codex não precisam de nada da tua parte: o Arrumo configura-os ao abrir. Para qualquer outro agente, o guia da app, **Definições › Agente › Liga o teu agente**, mostra o caminho exato do programa e a configuração MCP deste computador, com botões para copiar.
 
-![Definições, Agente, Liga o teu agente: configuração com um clique para o Claude Code e o Codex, o caminho do programa e a configuração MCP](/tools/arrumo/static/media/app/connect-agent.webp)
+![Definições, Agente, Liga o teu agente: o Claude Code e o Codex com o estado da sua configuração, o caminho do programa e a configuração MCP](/tools/arrumo/static/media/app/connect-agent.webp)
 
 Para o escreveres à mão, o programa está por predefinição nestes locais:
 
@@ -27,7 +27,19 @@ Para o escreveres à mão, o programa está por predefinição nestes locais:
 
 ## Configura o teu agente
 
-**Definições › Agente › Liga o teu agente** configura o Claude Code ou o Codex com um clique. Instala a skill do Arrumo e adiciona o servidor MCP abaixo, e antes mostra o que vai mudar. Nunca substitui sem perguntar uma skill ou um servidor `arrumo` que não adicionou, e **Remover** só tira o que adicionou. Para qualquer outro agente, **Copiar instruções** dá-te um texto para colar no chat dele. As execuções de produção do Arrumo não podem usar o programa, por isso um agente que o Arrumo executa nunca revê o seu próprio trabalho.
+O Arrumo configura o Claude Code e o Codex sozinho. Uns segundos depois de abrir, instala a skill do Arrumo e adiciona o servidor MCP abaixo em cada um dos dois que encontra neste computador. Quando o Arrumo é atualizado, põe a skill em dia da mesma forma. Começa uma sessão nova do agente depois de uma alteração.
+
+Só muda o que é seu:
+
+- Uma skill ou um servidor MCP `arrumo` que o Arrumo não adicionou fica como está. O guia da app propõe substituí-lo, e pergunta antes.
+- Um agente que não responde fica como está.
+- **Remover** só tira o que o Arrumo adicionou, e o Arrumo não volta a configurar esse agente até carregares em **Configurar**.
+- Se moveres o Arrumo para outra pasta, o servidor do agente continua a apontar para o programa anterior. Carrega em **Configurar** para o substituir.
+- Uma compilação a partir do código e a AppImage não são configuradas, porque o seu programa não está num sítio que dure.
+
+**Definições › Agente › Liga o teu agente** mostra como está cada agente: **Skill e servidor MCP instalados**, **Skill de outra versão do Arrumo**, **Configurado em parte** ou **Por configurar**, com **Configurar**, **Atualizar** e **Remover** ao lado. Na linha de comandos, `arrumo-workspaces keep-agents-set-up` faz o mesmo. Não sabe que agentes removeste na app, por isso escreve a seguir os que queres deixar como estão, como em `keep-agents-set-up codex`.
+
+Para qualquer outro agente, **Copiar instruções** dá-te um texto para colar no chat dele. As execuções de produção do Arrumo não podem usar o programa, por isso um agente que o Arrumo executa nunca revê o seu próprio trabalho.
 
 ## MCP
 
