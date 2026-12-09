@@ -69,6 +69,28 @@ With manifest schema v4, a backend can declare `"permissions": ["workspace-conte
 
 Invoke the plugin with that workspace ID. The host links `read-workspace-context` only when the grant matches the current package. The function returns the workspace's context as a JSON string or `null`, and can be called once per invocation. The grant is evaluated at invocation start. Updating or removing the package revokes the grant for subsequent calls.
 
+### Declare limits and keep data of your own
+
+With manifest schema 20, a backend can add `sandbox` to `code.backend`. Every key is optional. Nothing in it is asked of the creator, since it concerns only the plugin's own data; the editor checks it at installation and shows it on the plugin's page.
+
+```json
+"code": { "backend": {
+  "component": "counter.wasm",
+  "sandbox": {
+    "limits": { "memoryMiB": 64, "seconds": 30 },
+    "store": {}
+  }
+} }
+```
+
+`limits` replaces the limits of a call: `memoryMiB` up to 256 and `seconds`, the backend's own time, up to 60. A part left out keeps its default, 16 MiB or 5 seconds. A backend that declares `sandbox` has no fuel limit: its time and memory bound it. A value over a maximum fails validation and installation; the editor never lowers it.
+
+`store` lets the backend import `arrumo:plugin/store@0.2.0`, a key-value store of its own with `get`, `set`, `delete` and `keys`. There is one store for each workspace and one for calls made without a workspace. A key is 1 to 128 bytes of visible ASCII, a value is up to 64 KiB, and a store holds up to 256 keys and 1 MiB.
+
+A call sees the store as it was when the call began, and its changes are kept only if the call answers: a call that fails or is stopped changes nothing. When two calls run at once, each key keeps the value of the one that finished last, and a call that would take the store over its limits fails. Removing the plugin deletes its stores; turning it off or updating it from the registry keeps them. A component that imports the store without declaring it does not start.
+
+The [store example](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/store) is a Rust backend that counts calls by name.
+
 ### Render a frontend panel
 
 Each frontend entrypoint must be a self-contained UTF-8 HTML document of at most 512 KiB. Inline its JavaScript and styles and use data URLs for embedded images or fonts. The desktop app loads the document from a dedicated local protocol in an opaque sandboxed frame. The panel has no direct native command bridge. Workspace data is available only through a declared permission and an explicit grant. The content policy restricts resource loads to the document and its inline assets.
