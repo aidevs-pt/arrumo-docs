@@ -91,6 +91,29 @@ A call sees the store as it was when the call began, and its changes are kept on
 
 The [store example](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/store) is a Rust backend that counts calls by name.
 
+### Keep files of your own
+
+With manifest schema 21, `sandbox` can also hold `files`, and `limits` can hold `scratchMiB`:
+
+```json
+"sandbox": {
+  "limits": { "scratchMiB": 256 },
+  "files": {}
+}
+```
+
+`files` gives the backend a folder of its own as its current folder. Build the backend for WASI 0.2 (`wasm32-wasip2` in Rust) and use the ordinary file calls: `std::fs::write("model.bin", bytes)` writes into the folder. There is one folder for each workspace and one for calls made without a workspace. Nothing else of the computer is reachable: no path or link leads out of the folder, there are no environment variables or arguments, and a backend that imports sockets does not start. A backend can count on 16 files in use at a time, so close what you no longer need. Like the store, it is not asked of the creator and is shown on the plugin's page.
+
+`limits.scratchMiB` is what the folder may keep, from 1 to 1,024 MiB; without it the folder keeps 64 MiB. It needs `files`.
+
+The folder is a cache, kept within its size all or nothing. A call that takes it over its size, or over 4,096 files and folders, is stopped, and **the whole folder is emptied**. The editor looks before a call, several times a second while it runs, and once more when the backend answers; over at that last look, the call fails and what it changed in its store is not kept. So handle one case: a file is missing, make it again. Keep what must last in the store. When two calls run at once they share the folder, and both lose its files if one overfills it.
+
+The size bounds what the folder keeps, not what a call uses for a moment: a file the backend deleted and still holds open takes disk space until the call ends. The editor also keeps free space on the disk, and a call that would use it up is stopped without anything being emptied.
+
+Removing the plugin deletes its folders; turning it off or updating it from the registry keeps them.
+
+The [files example](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/files) is a Rust backend that builds a table once and reads it on later calls.
+
 ### Render a frontend panel
 
 Each frontend entrypoint must be a self-contained UTF-8 HTML document of at most 512 KiB. Inline its JavaScript and styles and use data URLs for embedded images or fonts. The desktop app loads the document from a dedicated local protocol in an opaque sandboxed frame. The panel has no direct native command bridge. Workspace data is available only through a declared permission and an explicit grant. The content policy restricts resource loads to the document and its inline assets.
