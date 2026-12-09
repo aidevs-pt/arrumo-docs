@@ -140,3 +140,5 @@ Arrumo keeps a record, on the creator's computer, of what plugin code did. Each 
 An entry holds no content: not the input, not the answer, and no error text. Entries stay after their plugin is removed. Each plugin keeps its 200 newest entries. A call for a plugin that is not installed or is turned off runs no code and leaves no entry.
 
 Read the fifty newest entries with `plugin-activity`, or one plugin's with `plugin-activity <plugin-id>`. MCP and A2A expose it as `list_plugin_activity`, with an optional `pluginId`. Plugin code cannot read the record.
+
+In desktop Settings, the page of a plugin with a backend has an **Activity** tab that lists these entries: the action, how it ended, when, the workspace and how long it took.
