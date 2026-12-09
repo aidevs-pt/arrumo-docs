@@ -102,7 +102,7 @@ Com o esquema de manifesto 21, `sandbox` aceita também `files`, e `limits` acei
 }
 ```
 
-`files` dá ao backend uma pasta própria como pasta atual. Compila o backend para WASI 0.2 (`wasm32-wasip2` em Rust) e usa as chamadas de ficheiros habituais: `std::fs::write("model.bin", bytes)` escreve na pasta. Há uma pasta por cada espaço de trabalho e outra para as chamadas sem espaço de trabalho. Nada mais do computador fica ao alcance: nenhum caminho ou ligação leva para fora da pasta, não há variáveis de ambiente nem argumentos, e um backend que importa sockets não arranca. Uma chamada mantém abertos 64 ficheiros no máximo. Tal como o armazenamento, não é perguntado a quem cria e aparece na página do plugin.
+`files` dá ao backend uma pasta própria como pasta atual. Compila o backend para WASI 0.2 (`wasm32-wasip2` em Rust) e usa as chamadas de ficheiros habituais: `std::fs::write("model.bin", bytes)` escreve na pasta. Há uma pasta por cada espaço de trabalho e outra para as chamadas sem espaço de trabalho. Nada mais do computador fica ao alcance: nenhum caminho ou ligação leva para fora da pasta, não há variáveis de ambiente nem argumentos, e um backend que importa sockets não arranca. Um backend pode contar com 16 ficheiros em uso de cada vez, por isso fecha os que já não precisas. Tal como o armazenamento, não é perguntado a quem cria e aparece na página do plugin.
 
 `limits.scratchMiB` é o que a pasta pode guardar, de 1 a 1024 MiB; sem ele guarda 64 MiB. Precisa de `files`.
 

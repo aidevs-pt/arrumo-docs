@@ -102,7 +102,7 @@ Con el esquema de manifiesto 21, `sandbox` admite también `files`, y `limits` a
 }
 ```
 
-`files` da al backend una carpeta propia como carpeta actual. Compila el backend para WASI 0.2 (`wasm32-wasip2` en Rust) y usa las llamadas de archivo habituales: `std::fs::write("model.bin", bytes)` escribe en la carpeta. Hay una carpeta por cada espacio de trabajo y otra para las llamadas sin espacio de trabajo. No se alcanza nada más del ordenador: ninguna ruta ni enlace lleva fuera de la carpeta, no hay variables de entorno ni argumentos, y un backend que importa sockets no arranca. Una llamada mantiene abiertos 64 archivos como máximo. Como el almacén, no se pregunta a quien crea y se muestra en la página del complemento.
+`files` da al backend una carpeta propia como carpeta actual. Compila el backend para WASI 0.2 (`wasm32-wasip2` en Rust) y usa las llamadas de archivo habituales: `std::fs::write("model.bin", bytes)` escribe en la carpeta. Hay una carpeta por cada espacio de trabajo y otra para las llamadas sin espacio de trabajo. No se alcanza nada más del ordenador: ninguna ruta ni enlace lleva fuera de la carpeta, no hay variables de entorno ni argumentos, y un backend que importa sockets no arranca. Un backend puede contar con 16 archivos en uso a la vez, así que cierra los que ya no necesites. Como el almacén, no se pregunta a quien crea y se muestra en la página del complemento.
 
 `limits.scratchMiB` es lo que la carpeta puede conservar, de 1 a 1.024 MiB; sin él conserva 64 MiB. Necesita `files`.
 
