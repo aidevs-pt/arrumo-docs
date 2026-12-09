@@ -91,6 +91,29 @@ Una llamada ve el almacén tal como estaba al empezar, y sus cambios solo se con
 
 El [ejemplo de almacén](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/store) es un backend en Rust que cuenta llamadas por nombre.
 
+### Guarda archivos propios
+
+Con el esquema de manifiesto 21, `sandbox` admite también `files`, y `limits` admite `scratchMiB`:
+
+```json
+"sandbox": {
+  "limits": { "scratchMiB": 256 },
+  "files": {}
+}
+```
+
+`files` da al backend una carpeta propia como carpeta actual. Compila el backend para WASI 0.2 (`wasm32-wasip2` en Rust) y usa las llamadas de archivo habituales: `std::fs::write("model.bin", bytes)` escribe en la carpeta. Hay una carpeta por cada espacio de trabajo y otra para las llamadas sin espacio de trabajo. No se alcanza nada más del ordenador: ninguna ruta ni enlace lleva fuera de la carpeta, no hay variables de entorno ni argumentos, y un backend que importa sockets no arranca. Una llamada mantiene abiertos 64 archivos como máximo. Como el almacén, no se pregunta a quien crea y se muestra en la página del complemento.
+
+`limits.scratchMiB` es lo que la carpeta puede conservar, de 1 a 1.024 MiB; sin él conserva 64 MiB. Necesita `files`.
+
+La carpeta es una caché que se mantiene dentro de su tamaño, todo o nada. Una llamada que la lleva por encima de su tamaño, o de 4.096 archivos y carpetas, se detiene, y **se vacía la carpeta entera**. El editor mira antes de una llamada, varias veces por segundo mientras se ejecuta y una vez más cuando el backend responde; si en esa última mirada se ha pasado, la llamada falla y no se conserva lo que cambió en su almacén. Así que resuelve un solo caso: falta un archivo, vuelve a crearlo. Lo que deba durar, guárdalo en el almacén. Cuando dos llamadas se ejecutan a la vez comparten la carpeta, y las dos pierden sus archivos si una la desborda.
+
+El tamaño acota lo que la carpeta conserva, no lo que una llamada usa por un momento: un archivo que el backend borró y mantiene abierto ocupa disco hasta que la llamada termina. El editor también conserva espacio libre en el disco, y una llamada que lo agotaría se detiene sin que se vacíe nada.
+
+Quitar el complemento borra sus carpetas; desactivarlo o actualizarlo desde el registro las conserva.
+
+El [ejemplo de archivos](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/files) es un backend en Rust que construye una tabla una vez y la lee en las llamadas siguientes.
+
 ### Renderiza un panel de interfaz
 
 Cada punto de entrada de interfaz debe ser un documento HTML autónomo en UTF-8 de 512 KiB como máximo. Incluye su JavaScript y sus estilos en línea y usa URL de datos para imágenes o fuentes incrustadas. La aplicación de escritorio carga el documento desde un protocolo local dedicado en un marco aislado con origen opaco. El panel no tiene un puente directo a comandos nativos. Los datos del espacio de trabajo solo están disponibles mediante un permiso declarado y una concesión explícita. La política de contenido limita la carga de recursos al documento y sus recursos en línea.

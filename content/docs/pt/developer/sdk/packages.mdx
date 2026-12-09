@@ -91,6 +91,29 @@ Uma chamada vê o armazenamento como estava quando começou, e as suas alteraç�
 
 O [exemplo de armazenamento](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/store) é um backend em Rust que conta chamadas por nome.
 
+### Guarda ficheiros próprios
+
+Com o esquema de manifesto 21, `sandbox` aceita também `files`, e `limits` aceita `scratchMiB`:
+
+```json
+"sandbox": {
+  "limits": { "scratchMiB": 256 },
+  "files": {}
+}
+```
+
+`files` dá ao backend uma pasta própria como pasta atual. Compila o backend para WASI 0.2 (`wasm32-wasip2` em Rust) e usa as chamadas de ficheiros habituais: `std::fs::write("model.bin", bytes)` escreve na pasta. Há uma pasta por cada espaço de trabalho e outra para as chamadas sem espaço de trabalho. Nada mais do computador fica ao alcance: nenhum caminho ou ligação leva para fora da pasta, não há variáveis de ambiente nem argumentos, e um backend que importa sockets não arranca. Uma chamada mantém abertos 64 ficheiros no máximo. Tal como o armazenamento, não é perguntado a quem cria e aparece na página do plugin.
+
+`limits.scratchMiB` é o que a pasta pode guardar, de 1 a 1024 MiB; sem ele guarda 64 MiB. Precisa de `files`.
+
+A pasta é uma cache mantida dentro do seu tamanho, tudo ou nada. Uma chamada que a leva acima do tamanho, ou de 4096 ficheiros e pastas, é interrompida, e **a pasta inteira é esvaziada**. O editor verifica antes de uma chamada, várias vezes por segundo enquanto corre e mais uma vez quando o backend responde; se nessa última verificação estiver acima, a chamada falha e o que alterou no armazenamento não é guardado. Por isso trata um só caso: falta um ficheiro, volta a criá-lo. O que tem de durar, guarda-o no armazenamento. Quando duas chamadas correm ao mesmo tempo partilham a pasta, e ambas perdem os ficheiros se uma a encher demais.
+
+O tamanho limita o que a pasta guarda, não o que uma chamada usa por um momento: um ficheiro que o backend apagou e mantém aberto ocupa disco até a chamada terminar. O editor também mantém espaço livre no disco, e uma chamada que o esgotaria é interrompida sem que nada seja esvaziado.
+
+Remover o plugin apaga as suas pastas; desligá-lo ou atualizá-lo a partir do registo mantém-nas.
+
+O [exemplo de ficheiros](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/files) é um backend em Rust que constrói uma tabela uma vez e a lê nas chamadas seguintes.
+
 ### Renderiza um painel de interface
 
 Cada ponto de entrada de interface tem de ser um documento HTML autónomo em UTF-8 com 512 KiB no máximo. Inclui o JavaScript e os estilos em linha e usa URL de dados para imagens ou fontes incorporadas. A aplicação carrega o documento a partir de um protocolo local dedicado numa moldura isolada com origem opaca. O painel não tem uma ponte direta para comandos nativos. Os dados do espaço de trabalho só estão disponíveis através de uma permissão declarada e de uma autorização explícita. A política de conteúdo limita o carregamento de recursos ao documento e aos recursos em linha.
