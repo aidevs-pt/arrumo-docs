@@ -69,6 +69,28 @@ Com a versão 4 do esquema de manifesto, um backend pode declarar `"permissions"
 
 Invoca o plugin com o identificador desse espaço de trabalho. O host liga `read-workspace-context` só quando a autorização corresponde ao pacote atual. A função devolve o contexto do espaço de trabalho como cadeia JSON ou `null`, e pode ser chamada uma vez por invocação. A autorização é avaliada no início da invocação. Atualizar ou remover o pacote retira a autorização para as chamadas seguintes.
 
+### Declara limites e guarda dados próprios
+
+Com o esquema de manifesto 20, um backend pode acrescentar `sandbox` a `code.backend`. Todas as chaves são opcionais. Nada disto é perguntado a quem cria, porque só diz respeito aos dados do próprio plugin; o editor verifica-o na instalação e mostra-o na página do plugin.
+
+```json
+"code": { "backend": {
+  "component": "counter.wasm",
+  "sandbox": {
+    "limits": { "memoryMiB": 64, "seconds": 30 },
+    "store": {}
+  }
+} }
+```
+
+`limits` substitui os limites de uma chamada: `memoryMiB` até 256 e `seconds`, o tempo próprio do backend, até 60. O que não é indicado mantém o valor por omissão, 16 MiB ou 5 segundos. Um backend que declara `sandbox` não tem limite de combustível: é limitado pelo seu tempo e pela sua memória. Um valor acima de um máximo não passa a validação nem a instalação; o editor nunca o reduz.
+
+`store` permite ao backend importar `arrumo:plugin/store@0.2.0`, um armazenamento chave-valor próprio com `get`, `set`, `delete` e `keys`. Há um armazenamento por cada espaço de trabalho e outro para as chamadas sem espaço de trabalho. Uma chave tem de 1 a 128 bytes de ASCII visível, um valor até 64 KiB, e um armazenamento guarda até 256 chaves e 1 MiB.
+
+Uma chamada vê o armazenamento como estava quando começou, e as suas alterações só são guardadas se a chamada responder: uma chamada que falha ou é interrompida não altera nada. Quando duas chamadas correm ao mesmo tempo, cada chave fica com o valor da que terminou por último, e uma chamada que levaria o armazenamento acima dos limites falha. Remover o plugin apaga os seus armazenamentos; desligá-lo ou atualizá-lo a partir do registo mantém-nos. Um componente que importa o armazenamento sem o declarar não arranca.
+
+O [exemplo de armazenamento](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/store) é um backend em Rust que conta chamadas por nome.
+
 ### Renderiza um painel de interface
 
 Cada ponto de entrada de interface tem de ser um documento HTML autónomo em UTF-8 com 512 KiB no máximo. Inclui o JavaScript e os estilos em linha e usa URL de dados para imagens ou fontes incorporadas. A aplicação carrega o documento a partir de um protocolo local dedicado numa moldura isolada com origem opaca. O painel não tem uma ponte direta para comandos nativos. Os dados do espaço de trabalho só estão disponíveis através de uma permissão declarada e de uma autorização explícita. A política de conteúdo limita o carregamento de recursos ao documento e aos recursos em linha.

@@ -69,6 +69,28 @@ Con la versión 4 del esquema de manifiesto, un backend puede declarar `"permiss
 
 Invoca el complemento con el identificador de ese espacio de trabajo. El host enlaza `read-workspace-context` solo cuando la concesión coincide con el paquete actual. La función devuelve el contexto del espacio de trabajo como cadena JSON o `null`, y se puede llamar una vez por invocación. La concesión se evalúa al empezar la invocación. Actualizar o quitar el paquete retira la concesión para las llamadas siguientes.
 
+### Declara límites y guarda datos propios
+
+Con el esquema de manifiesto 20, un backend puede añadir `sandbox` a `code.backend`. Todas las claves son opcionales. Nada de esto se pregunta a quien crea, porque solo afecta a los datos del propio complemento; el editor lo comprueba al instalar y lo muestra en la página del complemento.
+
+```json
+"code": { "backend": {
+  "component": "counter.wasm",
+  "sandbox": {
+    "limits": { "memoryMiB": 64, "seconds": 30 },
+    "store": {}
+  }
+} }
+```
+
+`limits` sustituye los límites de una llamada: `memoryMiB` hasta 256 y `seconds`, el tiempo propio del backend, hasta 60. Lo que no se indica conserva su valor por defecto, 16 MiB o 5 segundos. Un backend que declara `sandbox` no tiene límite de combustible: lo acotan su tiempo y su memoria. Un valor por encima de un máximo no pasa la validación ni la instalación; el editor nunca lo rebaja.
+
+`store` permite al backend importar `arrumo:plugin/store@0.2.0`, un almacén clave-valor propio con `get`, `set`, `delete` y `keys`. Hay un almacén por cada espacio de trabajo y otro para las llamadas sin espacio de trabajo. Una clave tiene de 1 a 128 bytes de ASCII visible, un valor hasta 64 KiB, y un almacén admite hasta 256 claves y 1 MiB.
+
+Una llamada ve el almacén tal como estaba al empezar, y sus cambios solo se conservan si la llamada responde: una llamada que falla o se detiene no cambia nada. Cuando dos llamadas se ejecutan a la vez, cada clave conserva el valor de la que terminó la última, y una llamada que llevaría el almacén por encima de sus límites falla. Quitar el complemento borra sus almacenes; desactivarlo o actualizarlo desde el registro los conserva. Un componente que importa el almacén sin declararlo no arranca.
+
+El [ejemplo de almacén](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/store) es un backend en Rust que cuenta llamadas por nombre.
+
 ### Renderiza un panel de interfaz
 
 Cada punto de entrada de interfaz debe ser un documento HTML autónomo en UTF-8 de 512 KiB como máximo. Incluye su JavaScript y sus estilos en línea y usa URL de datos para imágenes o fuentes incrustadas. La aplicación de escritorio carga el documento desde un protocolo local dedicado en un marco aislado con origen opaco. El panel no tiene un puente directo a comandos nativos. Los datos del espacio de trabajo solo están disponibles mediante un permiso declarado y una concesión explícita. La política de contenido limita la carga de recursos al documento y sus recursos en línea.
