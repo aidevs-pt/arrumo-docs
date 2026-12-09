@@ -74,7 +74,9 @@ export async function VersionPage({
       toc={page.data.toc}
       full={page.data.full}
       tableOfContent={{ style: "clerk" }}
-      breadcrumb={{ includeRoot: true }}
+      // A page starts its breadcrumb with its section. The docs home is in none, and would
+      // start it with the version, which the sidebar already names.
+      breadcrumb={{ includeRoot: Boolean(slug?.length) }}
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">

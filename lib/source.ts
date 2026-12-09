@@ -1,4 +1,5 @@
 import { posix } from "node:path";
+import type * as PageTree from "fumadocs-core/page-tree";
 import { llms, loader } from "fumadocs-core/source";
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
@@ -65,6 +66,83 @@ export const betaSource = loader({
 
 export const versionSource = (version: Version) =>
   version === "beta" ? betaSource : source;
+
+const versionFolder = {
+  stable: {
+    icon: "BadgeCheck",
+    en: ["Stable", "The released version"],
+    es: ["Estable", "La versión publicada"],
+    pt: ["Estável", "A versão publicada"],
+  },
+  beta: {
+    icon: "FlaskConical",
+    en: ["Beta", "Changes before they are released"],
+    es: ["Beta", "Cambios antes de publicarse"],
+    pt: ["Beta", "Alterações antes de serem publicadas"],
+  },
+};
+
+/** A copy of a version's node for the tree of both versions. File paths and ids get the
+ * version in front, so the same page is told apart and found again in the other version. A
+ * section becomes a root of its own type, listed under the version it belongs to. */
+function inVersion<Node extends PageTree.Node>(
+  node: Node,
+  version: Version,
+): Node {
+  const id = node.$id && `${version}:${node.$id}`;
+  if (node.type === "page") {
+    return { ...node, $id: id, $ref: node.$ref && `${version}/${node.$ref}` };
+  }
+  if (node.type !== "folder") return { ...node, $id: id };
+  return {
+    ...node,
+    $id: id,
+    $ref: node.$ref && {
+      folder: `${version}/${node.$ref.folder}`,
+      meta: node.$ref.meta && `${version}/${node.$ref.meta}`,
+    },
+    root: node.root === true ? "section" : node.root,
+    index: node.index && inVersion(node.index, version),
+    children: node.children.map((child) => inVersion(child, version)),
+  };
+}
+
+/** Both versions as one page tree, each a root folder holding its sections. The sidebar then
+ * offers the version first and the section under it, and changing version stays on the same
+ * page when the other version has it, or goes to that version's home. The version being read
+ * is the tree; the other one is kept aside, so an address the tree doesn't know still shows
+ * one version's pages. */
+export function versionTree(lang: string, reading: Version): PageTree.Root {
+  const text = (version: Version) =>
+    versionFolder[version][lang as "en" | "es" | "pt"] ??
+    versionFolder[version].en;
+  const folder = (version: Version): PageTree.Folder => {
+    const tree = versionSource(version).getPageTree(lang);
+    const [name, description] = text(version);
+    return {
+      type: "folder",
+      $id: `version:${version}:${lang}`,
+      // A page's path starts at its language's folder (`user/brand.mdx`).
+      $ref: { folder: version },
+      root: true,
+      name,
+      description,
+      icon: icon(versionFolder[version].icon),
+      children: tree.children.map((node) => inVersion(node, version)),
+    };
+  };
+  const other: Version = reading === "stable" ? "beta" : "stable";
+  return {
+    name: "Arrumo",
+    $id: `versions:${reading}:${lang}`,
+    children: [folder(reading)],
+    fallback: {
+      name: "Arrumo",
+      $id: `versions:${other}:${lang}:aside`,
+      children: [folder(other)],
+    },
+  };
+}
 
 /** Content links to other pages by relative file path (`../plugins/index.mdx`). This finds the
  * page in the same language, so the site and the Markdown can link to its address instead. */

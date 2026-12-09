@@ -1,8 +1,9 @@
+import type * as PageTree from "fumadocs-core/page-tree";
 import { Banner } from "fumadocs-ui/components/banner";
+import type { LayoutTab } from "fumadocs-ui/layouts/shared";
 import { DocsLayout } from "fumadocs-ui/layouts/spacious";
 import type { ReactNode } from "react";
 import { RepoInfo } from "@/components/repo-info";
-import { VersionSwitch } from "@/components/version-switch";
 import { baseOptions } from "@/lib/layout.shared";
 import {
   betaRoute,
@@ -11,7 +12,7 @@ import {
   localized,
   type Version,
 } from "@/lib/shared";
-import { versionSource } from "@/lib/source";
+import { versionTree } from "@/lib/source";
 
 const announcement = {
   en: { text: "Arrumo is now open source.", link: "Follow the roadmap" },
@@ -22,13 +23,34 @@ const announcement = {
   pt: { text: "O Arrumo já é de código aberto.", link: "Acompanha o roteiro" },
 };
 
-const versionText = {
-  en: { label: "Version", stable: "Stable", beta: "Beta" },
-  es: { label: "Versión", stable: "Estable", beta: "Beta" },
-  pt: { label: "Versão", stable: "Estável", beta: "Beta" },
-};
+/** The sidebar's selectors: one option per version and per section. The layout would make them
+ * itself, but it leaves out the version kept aside in the tree, and both are offered here. */
+function selectorTabs(tree: PageTree.Root): LayoutTab[] {
+  const tabs: LayoutTab[] = [];
+  const scan = (nodes: PageTree.Node[]) => {
+    for (const node of nodes) {
+      if (node.type !== "folder") continue;
+      const first =
+        node.index ?? node.children.find((child) => child.type === "page");
+      if (node.root && first?.type === "page") {
+        tabs.push({
+          url: first.url,
+          title: node.name,
+          description: node.description,
+          icon: node.icon,
+          // The layout matches an option to its folder by id; the folder's pages stay in the tree.
+          $folder: { type: "folder", $id: node.$id, name: "", children: [] },
+        });
+      }
+      scan(node.children);
+    }
+  };
+  scan(tree.children);
+  scan(tree.fallback?.children ?? []);
+  return tabs;
+}
 
-/** The docs of one version: its own sidebar, with the switch to the other version. */
+/** The docs of one version. The sidebar offers both versions and the sections of this one. */
 export function VersionLayout({
   lang,
   version,
@@ -41,7 +63,7 @@ export function VersionLayout({
   const base = baseOptions(lang);
   const news =
     announcement[lang as keyof typeof announcement] ?? announcement.en;
-  const other = versionSource(version === "stable" ? "beta" : "stable");
+  const tree = versionTree(lang, version);
   return (
     <>
       <Banner id="arrumo-open-source">
@@ -54,31 +76,14 @@ export function VersionLayout({
         </a>
       </Banner>
       <DocsLayout
-        tree={versionSource(version).getPageTree(lang)}
+        tree={tree}
+        tabs={selectorTabs(tree)}
         {...base}
         nav={{
           ...base.nav,
           url: localized(lang, version === "beta" ? betaRoute : docsRoute),
         }}
         links={[
-          {
-            type: "custom",
-            on: "all",
-            children: (
-              <VersionSwitch
-                version={version}
-                homes={{
-                  stable: localized(lang, docsRoute),
-                  beta: localized(lang, betaRoute),
-                }}
-                others={other.getPages(lang).map((page) => page.url)}
-                text={
-                  versionText[lang as keyof typeof versionText] ??
-                  versionText.en
-                }
-              />
-            ),
-          },
           ...(base.links ?? []),
           {
             type: "custom",
