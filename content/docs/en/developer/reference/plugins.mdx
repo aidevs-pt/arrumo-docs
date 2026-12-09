@@ -132,3 +132,11 @@ refreshes when a job finishes. Use **Process job** to claim a specific job when
 it is available. To list jobs from the CLI, use
 `list-plugin-action-jobs <app|workspace-id>`. MCP and A2A expose
 `list_plugin_action_jobs`.
+
+## Activity record
+
+Arrumo keeps a record, on the creator's computer, of what plugin code did. Each time the host runs a plugin's backend it adds one entry: the plugin, its package SHA-256, the action, the workspace, how the call ended, how long it took, how many bytes went in and out, and when. `outcome` is `answered`, `failed`, `out_of_time` or `out_of_work` (the call used up its work budget). `answered` means the code returned an answer, whatever the answer says.
+
+An entry holds no content: not the input, not the answer, and no error text. Entries stay after their plugin is removed. Each plugin keeps its 200 newest entries. A call for a plugin that is not installed or is turned off runs no code and leaves no entry.
+
+Read the fifty newest entries with `plugin-activity`, or one plugin's with `plugin-activity <plugin-id>`. MCP and A2A expose it as `list_plugin_activity`, with an optional `pluginId`. Plugin code cannot read the record.

@@ -107,3 +107,11 @@ Lee una tarea con `plugin-action-job <app|workspace-id> <job-id>`. Ejecuta una t
 Ejecuta `arrumo-workspaces <database-path> watch-plugin-action-queue` como worker en primer plano para las acciones Wasm encoladas cuando la aplicación de escritorio está cerrada. Reclama las tareas encoladas y recupera las concesiones caducadas. Lee cada resultado con los mismos comandos de estado de tareas. El worker no escribe en su consola ninguna entrada ni resultado de tareas. Detenlo con Ctrl+C.
 
 El panel **Acciones de complementos** de escritorio registra cada ejecución como una tarea e incluye las tareas recientes del ámbito elegido. Mientras la aplicación de escritorio está abierta, procesa las tareas encoladas y recupera las tareas interrumpidas cuando caducan sus concesiones. El panel se actualiza cuando una tarea termina. Usa **Procesar tarea** para reclamar una tarea concreta cuando está disponible. Para listar tareas desde la CLI, usa `list-plugin-action-jobs <app|workspace-id>`. MCP y A2A exponen `list_plugin_action_jobs`.
+
+## Registro de actividad
+
+Arrumo guarda, en el ordenador de quien crea, un registro de lo que hizo el código de los complementos. Cada vez que el host ejecuta el backend de un complemento añade una entrada: el complemento, el SHA-256 de su paquete, la acción, el espacio de trabajo, cómo terminó la llamada, cuánto tardó, cuántos bytes entraron y salieron, y cuándo. `outcome` es `answered` (respondió), `failed` (falló), `out_of_time` (agotó su tiempo) u `out_of_work` (agotó su presupuesto de trabajo). `answered` significa que el código devolvió una respuesta, diga lo que diga.
+
+Una entrada no guarda contenido: ni la entrada, ni la respuesta, ni texto de errores. Las entradas siguen ahí cuando se quita el complemento. Cada complemento conserva sus 200 entradas más recientes. Una llamada a un complemento que no está instalado o está desactivado no ejecuta código y no deja entrada.
+
+Lee las cincuenta entradas más recientes con `plugin-activity`, o las de un complemento con `plugin-activity <plugin-id>`. MCP y A2A lo exponen como `list_plugin_activity`, con un `pluginId` opcional. El código de un complemento no puede leer el registro.
