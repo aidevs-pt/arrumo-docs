@@ -59,7 +59,7 @@ Usa identificadores de superficie únicos. Las ubicaciones admitidas son `settin
 
 ### Invoca un backend
 
-Implementa el [mundo WIT de backend](https://github.com/aidevs-pt/arrumo-plugin-sdk/blob/main/wit/plugin.wit). La exportación `invoke` recibe texto JSON en UTF-8 y devuelve texto JSON en UTF-8. El host instancia un componente nuevo sin importaciones del host ni WASI. Así, un componente solo recibe la entrada que aporta quien lo llama. El host limita el tamaño del componente a 4 MiB, la entrada y la salida a 64 KiB cada una, y aplica límites de memoria y de combustible.
+Implementa el [mundo WIT de backend](https://github.com/aidevs-pt/arrumo-plugin-sdk/blob/main/wit/plugin.wit). La exportación `invoke` recibe texto JSON en UTF-8 y devuelve texto JSON en UTF-8. El host instancia un componente nuevo sin importaciones del host ni WASI. Así, un componente solo recibe la entrada que aporta quien lo llama. El host limita el tamaño del componente a 4 MiB, la entrada y la salida a 64 KiB cada una, y aplica límites de memoria y de combustible. Una llamada cuyo propio código se ejecuta más de 5 segundos se detiene; el tiempo de espera al host no cuenta.
 
 El [ejemplo echo](https://github.com/aidevs-pt/arrumo-plugin-sdk/tree/main/examples/component) incluye el manifiesto y un componente escrito a mano en formato de texto WebAssembly. Compílalo con `wasm-tools parse examples/component/echo.wat -o examples/component/echo.wasm` y después empaqueta el directorio del ejemplo con `--include echo.wasm`. Tras instalarlo, pasa JSON por la entrada estándar al comando `invoke-plugin component-echo` de la CLI del editor.
 
