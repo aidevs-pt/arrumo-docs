@@ -35,6 +35,14 @@ time limit, and treats a non-zero exit as a failure. Providers own the flags tha
 keep the run non-interactive and free of tools, hooks and network access the
 stage does not need.
 
+Prefer `{schemaPath}` when the agent can read its schema from a file. A command
+line only takes so much: 32,767 characters on Windows, and the largest schemas
+come close. When a schema given through `{schema}` would not fit, Arrumo leaves
+out its longest lists of asset ids, which it checks in the answer itself, and
+gives the rest. On Windows it also starts the program behind a command file that
+npm wrote (`agent.cmd`), because a command file takes 8,191 characters; any other
+command file is refused once a question is longer than that.
+
 The agent's capabilities belong to its plugin. Declare them as ordinary
 `settings` and map each to flags with `settingArgs`; the host inserts the chosen
 arguments at a `{settings}` placeholder. A boolean setting uses `args` when true
