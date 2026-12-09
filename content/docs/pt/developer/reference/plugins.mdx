@@ -107,3 +107,13 @@ Lê uma tarefa com `plugin-action-job <app|workspace-id> <job-id>`. Executa uma 
 Executa `arrumo-workspaces <database-path> watch-plugin-action-queue` como worker em primeiro plano para as ações Wasm em fila quando a aplicação está fechada. Reclama as tarefas em fila e recupera as concessões expiradas. Lê cada resultado com os mesmos comandos de estado de tarefas. O worker não escreve na consola nenhuma entrada nem resultado de tarefas. Para-o com Ctrl+C.
 
 O painel **Ações de plugins** da aplicação regista cada execução como uma tarefa e inclui as tarefas recentes do âmbito escolhido. Enquanto a aplicação está aberta, processa as tarefas em fila e recupera as tarefas interrompidas quando as concessões expiram. O painel atualiza quando uma tarefa termina. Usa **Processar tarefa** para reclamar uma tarefa concreta quando está disponível. Para listar tarefas a partir da CLI, usa `list-plugin-action-jobs <app|workspace-id>`. O MCP e o A2A expõem `list_plugin_action_jobs`.
+
+## Registo de atividade
+
+O Arrumo guarda, no computador de quem cria, um registo do que o código dos plugins fez. Cada vez que o host executa o backend de um plugin acrescenta uma entrada: o plugin, o SHA-256 do pacote, a ação, o espaço de trabalho, como a chamada terminou, quanto demorou, quantos bytes entraram e saíram, e quando. `outcome` é `answered` (respondeu), `failed` (falhou), `out_of_time` (esgotou o tempo) ou `out_of_work` (esgotou o orçamento de trabalho). `answered` significa que o código devolveu uma resposta, diga ela o que disser.
+
+Uma entrada não guarda conteúdo: nem a entrada, nem a resposta, nem texto de erros. As entradas continuam lá depois de o plugin ser removido. Cada plugin mantém as suas 200 entradas mais recentes. Uma chamada a um plugin que não está instalado ou está desligado não executa código e não deixa entrada.
+
+Lê as cinquenta entradas mais recentes com `plugin-activity`, ou as de um plugin com `plugin-activity <plugin-id>`. O MCP e o A2A expõem-no como `list_plugin_activity`, com um `pluginId` opcional. O código de um plugin não pode ler o registo.
+
+Nas Definições da aplicação, a página de um plugin com backend tem um separador **Atividade** que mostra estas entradas: a ação, como terminou, quando, o espaço de trabalho e quanto demorou.
