@@ -30,8 +30,11 @@ a file containing it, and `{outputPath}` a file the agent writes its answer to.
 Every run must pass the schema through one of the first two. `result.source` is
 `outputFile` or `stdout`. `pointer` selects the answer inside that document, and
 `errorPointer` names a boolean that is true when the agent reports a failure.
-The host validates the answer against the schema, bounds its size, enforces a
-time limit, and treats a non-zero exit as a failure. Providers own the flags that
+The host reads the answer as JSON, bounds its size, enforces a time limit, and
+treats a non-zero exit as a failure. It does not validate the answer against the
+schema: the schema is given to the agent so that the agent's own structured
+output keeps to it, and each step reads the fields it uses and leaves out or
+refuses what it cannot use. Providers own the flags that
 keep the run non-interactive and free of tools, hooks and network access the
 stage does not need.
 
