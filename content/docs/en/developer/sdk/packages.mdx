@@ -106,7 +106,7 @@ With manifest schema 21, `sandbox` can also hold `files`, and `limits` can hold 
 
 `limits.scratchMiB` is what the folder may keep, from 1 to 1,024 MiB; without it the folder keeps 64 MiB. It needs `files`.
 
-The folder is a cache, kept within its size all or nothing. A call that takes it over its size, or over 4,096 files and folders, is stopped, and **the whole folder is emptied**. The editor looks before a call, several times a second while it runs, and once more when the backend answers; over at that last look, the call fails and what it changed in its store is not kept. So handle one case: a file is missing, make it again. Keep what must last in the store. When two calls run at once they share the folder, and both lose its files if one overfills it.
+The folder is a cache, kept within its size all or nothing. A call that takes it over its size, or over 4,096 files and folders, is stopped, and **the whole folder is emptied**. The editor looks before a call, several times a second while it runs, and once more when the backend answers; over at that last look, the call fails and what it changed in its store is not kept. So handle one case: a file is missing, make it again. Keep what must last in the store. When two calls run at once they share the folder, and both lose its files if one overfills it. The creator can also clear the folders on the plugin's page, which shows how much they hold.
 
 The size bounds what the folder keeps, not what a call uses for a moment: a file the backend deleted and still holds open takes disk space until the call ends. The editor also keeps free space on the disk, and a call that would use it up is stopped without anything being emptied.
 
