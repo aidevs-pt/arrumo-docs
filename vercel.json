@@ -16,6 +16,15 @@
   ],
   "headers": [
     {
+      "source": "/(.*)/docs/beta(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/(.*)\\.md",
       "headers": [
         {
