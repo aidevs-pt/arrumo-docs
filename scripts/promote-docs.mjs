@@ -11,8 +11,8 @@ import { join } from "node:path";
 
 const beta = "content/docs";
 const stable = "content/docs-stable";
-const media = "public/tools/arrumo/static/media";
-const mediaUrl = "/tools/arrumo/static/media/";
+const media = "public/docs/static/media";
+const mediaUrl = "/docs/static/media/";
 
 function files(dir) {
   return readdirSync(dir).flatMap((name) => {

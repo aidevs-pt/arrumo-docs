@@ -195,7 +195,7 @@ export function versionMetadata(
       languages: Object.fromEntries([
         ...i18n.languages.flatMap((other) => {
           const translated = source.getPage(slug, other);
-          return translated ? [[other, `${siteUrl}${translated.url}/`]] : [];
+          return translated ? [[other, `${siteUrl}${translated.url}`]] : [];
         }),
         [
           "x-default",

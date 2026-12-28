@@ -41,7 +41,7 @@ pnpm build
   version, together with the same change in `content/docs/`.
 - **Link pages with relative file paths** (`../plugins/index.mdx`) so links stay in the reader's
   language.
-- **Screenshots are WebP** under `public/tools/arrumo/static/media/`, taken from the real app.
+- **Screenshots are WebP** under `public/docs/static/media/`, taken from the real app.
 - **Small, focused commits** with [Conventional Commits](https://www.conventionalcommits.org/)
   messages, such as `fix(render): keep the last frame when a clip ends early`.
 - **Tests for behaviour changes.** Bug fixes include a test that fails without the fix.

@@ -2,18 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
-    {
-      "source": "/en/tools/arrumo/docs/user/tutorial",
-      "destination": "https://www.aidevs.pt/tools/arrumo/docs/user/tutorials/website-to-video",
-      "permanent": true
-    },
-    {
-      "source": "/:lang(es|pt)/tools/arrumo/docs/user/tutorial",
-      "destination": "https://www.aidevs.pt/:lang/tools/arrumo/docs/user/tutorials/website-to-video",
-      "permanent": true
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)/docs/beta(.*)",
@@ -36,36 +24,36 @@
   ],
   "rewrites": [
     {
-      "source": "/en/tools/arrumo/docs/index.md",
-      "destination": "/tools/arrumo/static/md/tools/arrumo/docs.md"
+      "source": "/docs/static/_next/:path*",
+      "destination": "/_next/:path*"
     },
     {
-      "source": "/:lang(es|pt)/tools/arrumo/docs/index.md",
-      "destination": "/tools/arrumo/static/md/:lang/tools/arrumo/docs.md"
+      "source": "/en/docs/index.md",
+      "destination": "/docs/static/md/docs.md"
     },
     {
-      "source": "/en/tools/arrumo/docs/(.+)\\.(md|txt)",
-      "destination": "/tools/arrumo/static/md/tools/arrumo/docs/$1.$2"
+      "source": "/:lang(es|pt)/docs/index.md",
+      "destination": "/docs/static/md/:lang/docs.md"
     },
     {
-      "source": "/(es|pt)/tools/arrumo/docs/(.+)\\.(md|txt)",
-      "destination": "/tools/arrumo/static/md/$1/tools/arrumo/docs/$2.$3"
+      "source": "/en/docs/(.+)\\.(md|txt)",
+      "destination": "/docs/static/md/docs/$1.$2"
+    },
+    {
+      "source": "/(es|pt)/docs/(.+)\\.(md|txt)",
+      "destination": "/docs/static/md/$1/docs/$2.$3"
     },
     {
       "source": "/",
-      "destination": "/en/tools/arrumo/docs"
+      "destination": "/en/docs"
     },
     {
-      "source": "/tools/arrumo/docs",
-      "destination": "/en/tools/arrumo/docs"
+      "source": "/docs",
+      "destination": "/en/docs"
     },
     {
-      "source": "/tools/arrumo/docs/:path*",
-      "destination": "/en/tools/arrumo/docs/:path*"
-    },
-    {
-      "source": "/tools/arrumo/static/_next/:path*",
-      "destination": "/_next/:path*"
+      "source": "/docs/:path*",
+      "destination": "/en/docs/:path*"
     }
   ]
 }

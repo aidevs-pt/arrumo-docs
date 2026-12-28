@@ -12,8 +12,8 @@ const xmlText = (value: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 
-/** Every docs page in each language, with its translations as alternates. aidevs.pt serves it
- * as `/sitemap-arrumo-docs.xml` from its sitemap index. */
+/** Every docs page in each language, with its translations as alternates. arrumo.app serves it
+ * as `/sitemap-docs.xml` from its sitemap index. */
 export function GET() {
   const entries = source.getPages(i18n.defaultLanguage).flatMap((english) => {
     const versions = i18n.languages.flatMap((lang) => {
