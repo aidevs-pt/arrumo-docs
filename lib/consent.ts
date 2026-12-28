@@ -40,8 +40,12 @@ const scriptString = (value: string) =>
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
 
-/** Runs first in <head>, before the edge tag gateway adds Google's tag. */
+/** Runs first in <head>, before Google's tag. */
 export const consentDefaultsScript = `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};(function(){var a=false,m=false,s=false;try{var c=JSON.parse(localStorage.getItem(${scriptString(CONSENT_STORAGE_KEY)}));if(c&&typeof c.analytics==='boolean'&&typeof c.marketing==='boolean'){a=c.analytics;m=c.marketing;s=true}}catch(e){}var g=function(v){return v?'granted':'denied'};gtag('consent','default',{analytics_storage:g(a),ad_storage:g(m),ad_user_data:g(m),ad_personalization:g(m),functionality_storage:'granted',security_storage:'granted',wait_for_update:s?0:500});gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true)})();`;
+
+/** Starts Google's tag. Runs after the consent defaults, which it follows. */
+export const googleTagScript = (tagId: string) =>
+  `gtag('js',new Date());gtag('config',${scriptString(tagId)});`;
 
 /** OpenAI's ads pixel, told the stored marketing choice before it starts. */
 export const openaiPixelScript = (pixelId: string) =>
