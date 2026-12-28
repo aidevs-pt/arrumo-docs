@@ -43,9 +43,17 @@ const scriptString = (value: string) =>
 /** Runs first in <head>, before Google's tag. */
 export const consentDefaultsScript = `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};(function(){var a=false,m=false,s=false;try{var c=JSON.parse(localStorage.getItem(${scriptString(CONSENT_STORAGE_KEY)}));if(c&&typeof c.analytics==='boolean'&&typeof c.marketing==='boolean'){a=c.analytics;m=c.marketing;s=true}}catch(e){}var g=function(v){return v?'granted':'denied'};gtag('consent','default',{analytics_storage:g(a),ad_storage:g(m),ad_user_data:g(m),ad_personalization:g(m),functionality_storage:'granted',security_storage:'granted',wait_for_update:s?0:500});gtag('set','ads_data_redaction',true);gtag('set','url_passthrough',true)})();`;
 
-/** Starts Google's tag. Runs after the consent defaults, which it follows. */
+const isTagManager = (tagId: string) => tagId.startsWith("GTM-");
+
+/** Google's script for a tag (`G-…`, `AW-…`) or a Tag Manager container (`GTM-…`). */
+export const googleTagUrl = (tagId: string) =>
+  `https://www.googletagmanager.com/${isTagManager(tagId) ? "gtm.js" : "gtag/js"}?id=${encodeURIComponent(tagId)}`;
+
+/** Starts that script. Runs after the consent defaults, which it follows. */
 export const googleTagScript = (tagId: string) =>
-  `gtag('js',new Date());gtag('config',${scriptString(tagId)});`;
+  isTagManager(tagId)
+    ? `window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`
+    : `gtag('js',new Date());gtag('config',${scriptString(tagId)});`;
 
 /** OpenAI's ads pixel, told the stored marketing choice before it starts. */
 export const openaiPixelScript = (pixelId: string) =>

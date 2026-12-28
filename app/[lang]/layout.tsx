@@ -6,6 +6,7 @@ import { Provider } from "@/components/provider";
 import {
   consentDefaultsScript,
   googleTagScript,
+  googleTagUrl,
   openaiPixelScript,
 } from "@/lib/consent";
 import { i18n } from "@/lib/i18n";
@@ -49,15 +50,12 @@ export default async function Layout({
         {googleTagId && (
           <>
             <script
-              async
-              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleTagId)}`}
-            />
-            <script
               // biome-ignore lint/security/noDangerouslySetInnerHtml: fixed Google tag loader
               dangerouslySetInnerHTML={{
                 __html: googleTagScript(googleTagId),
               }}
             />
+            <script async src={googleTagUrl(googleTagId)} />
           </>
         )}
         {openaiPixelId && (

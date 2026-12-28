@@ -65,7 +65,7 @@ pnpm build          # static site in out/
 
 The site is a static export with static search. It is served at [arrumo.app/docs](https://www.arrumo.app/docs) by the website that also serves the Arrumo landing page, under these language paths: English at `/docs/…`, Spanish at `/es/docs/…` and Portuguese at `/pt/docs/…`. The export mirrors them (English under `out/en/`), scripts, search, Markdown and images live under `/docs/static/`, and `out/sitemap.xml` lists every page with its translations. Deploy `out/` to any static host with clean URLs (see `vercel.json`) and point the website's `ARRUMO_APP_DOCS_ORIGIN` at it.
 
-The pages ask for and honour the same cookie choice as the landing page, and load analytics only when `NEXT_PUBLIC_GTAG_ID` (the Google tag, the same one as the landing page's), `NEXT_PUBLIC_AHREFS_KEY` and `NEXT_PUBLIC_OPENAI_PIXEL_ID` are set at build time.
+The pages ask for and honour the same cookie choice as the landing page, and load analytics only when `NEXT_PUBLIC_GTAG_ID` (a Google tag or Tag Manager container, the same one as the landing page's), `NEXT_PUBLIC_AHREFS_KEY` and `NEXT_PUBLIC_OPENAI_PIXEL_ID` are set at build time.
 
 ## Contributing
 
