@@ -28,7 +28,7 @@ jobs:
         run: |
           status=0
           for f in out/*/llms.txt; do
-            for u in $(grep -o '](https://arrumo.app/[^)]*)' "$f" | sed 's|](https://arrumo.app/\(.*\))|\1|'); do
+            for u in $(grep -o '](https://www.arrumo.app/[^)]*)' "$f" | sed 's|](https://www.arrumo.app/\(.*\))|\1|'); do
               case "$u" in
                 docs/static/* | es/* | pt/*) p="out/$u" ;;
                 *) p="out/en/$u" ;;

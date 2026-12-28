@@ -1,7 +1,7 @@
 export const appName = "Arrumo AI Video Editor";
 
 /** The docs are served by arrumo.app under these paths, which this static export mirrors. */
-export const siteUrl = "https://arrumo.app";
+export const siteUrl = "https://www.arrumo.app";
 /** The site of DEVS AI, who make Arrumo. Its cookie policy covers arrumo.app too. */
 export const companyUrl = "https://www.aidevs.pt";
 export const landingRoute = "/";

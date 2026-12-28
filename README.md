@@ -13,12 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="https://arrumo.app/docs"><b>Read the docs</b></a> · <a href="https://arrumo.app/docs/user/tutorials/website-to-video">Tutorial</a> · <a href="https://arrumo.app/docs/developer">Developers</a> · <a href="https://github.com/aidevs-pt/arrumo-video-editor">The editor</a>
+  <a href="https://www.arrumo.app/docs"><b>Read the docs</b></a> · <a href="https://www.arrumo.app/docs/user/tutorials/website-to-video">Tutorial</a> · <a href="https://www.arrumo.app/docs/developer">Developers</a> · <a href="https://github.com/aidevs-pt/arrumo-video-editor">The editor</a>
 </p>
 
 [![From brief to finished video, made entirely in Arrumo](.github/media/from-brief-to-finished-video.gif)](https://youtu.be/l4gjf3jTlhU)
 
-The documentation covers [Arrumo AI Video Editor](https://github.com/aidevs-pt/arrumo-video-editor), the free, open-source desktop app where an AI agent writes, designs, voices and cuts videos and you review each step. It is published at [arrumo.app/docs](https://arrumo.app/docs), with every page in English, Spanish and Portuguese, real app screenshots, and the showcase videos made with Arrumo.
+The documentation covers [Arrumo AI Video Editor](https://github.com/aidevs-pt/arrumo-video-editor), the free, open-source desktop app where an AI agent writes, designs, voices and cuts videos and you review each step. It is published at [arrumo.app/docs](https://www.arrumo.app/docs), with every page in English, Spanish and Portuguese, real app screenshots, and the showcase videos made with Arrumo.
 
 ## Content
 
@@ -63,7 +63,7 @@ pnpm dev            # http://localhost:3000/en/docs
 pnpm build          # static site in out/
 ```
 
-The site is a static export with static search. It is served at [arrumo.app/docs](https://arrumo.app/docs) by the website that also serves the Arrumo landing page, under these language paths: English at `/docs/…`, Spanish at `/es/docs/…` and Portuguese at `/pt/docs/…`. The export mirrors them (English under `out/en/`), scripts, search, Markdown and images live under `/docs/static/`, and `out/sitemap.xml` lists every page with its translations. Deploy `out/` to any static host with clean URLs (see `vercel.json`) and point the website's `ARRUMO_APP_DOCS_ORIGIN` at it.
+The site is a static export with static search. It is served at [arrumo.app/docs](https://www.arrumo.app/docs) by the website that also serves the Arrumo landing page, under these language paths: English at `/docs/…`, Spanish at `/es/docs/…` and Portuguese at `/pt/docs/…`. The export mirrors them (English under `out/en/`), scripts, search, Markdown and images live under `/docs/static/`, and `out/sitemap.xml` lists every page with its translations. Deploy `out/` to any static host with clean URLs (see `vercel.json`) and point the website's `ARRUMO_APP_DOCS_ORIGIN` at it.
 
 The pages ask for and honour the same cookie choice as the landing page, and load analytics only when `NEXT_PUBLIC_GTAG_ID` (the Google tag, the same one as the landing page's), `NEXT_PUBLIC_AHREFS_KEY` and `NEXT_PUBLIC_OPENAI_PIXEL_ID` are set at build time.
 
