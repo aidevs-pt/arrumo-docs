@@ -1,17 +1,21 @@
 export const appName = "Arrumo AI Video Editor";
 
-/** The docs are served by aidevs.pt under these paths, which this static export mirrors. */
-export const siteUrl = "https://www.aidevs.pt";
-export const landingRoute = "/tools/arrumo";
-export const docsRoute = "/tools/arrumo/docs";
-/** The docs of the beta live under the stable docs, so aidevs.pt serves both with one rule. */
+/** The docs are served by arrumo.app under these paths, which this static export mirrors. */
+export const siteUrl = "https://arrumo.app";
+/** The site of DEVS AI, who make Arrumo. Its cookie policy covers arrumo.app too. */
+export const companyUrl = "https://www.aidevs.pt";
+export const landingRoute = "/";
+export const docsRoute = "/docs";
+/** The docs of the beta live under the stable docs, so arrumo.app serves both with one rule. */
 export const betaRoute = `${docsRoute}/beta`;
 /** Scripts, styles, search, page Markdown and images, outside the language paths. */
-export const staticRoute = "/tools/arrumo/static";
+export const staticRoute = "/docs/static";
 
-/** A path in the reader's language, the way aidevs.pt spells it: English has no prefix. */
+/** A path in the reader's language, the way arrumo.app and aidevs.pt spell it: English has no
+ * prefix, and a language's home has no slash at its end. */
 export function localized(lang: string, path: string) {
-  return lang === "en" ? path : `/${lang}${path}`;
+  if (lang === "en") return path;
+  return path === "/" ? `/${lang}` : `/${lang}${path}`;
 }
 
 export const gitConfig = {

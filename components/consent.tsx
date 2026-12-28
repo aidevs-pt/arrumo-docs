@@ -10,7 +10,7 @@ import {
   googleConsent,
   readConsent,
 } from "@/lib/consent";
-import { localized } from "@/lib/shared";
+import { companyUrl, localized } from "@/lib/shared";
 
 declare global {
   interface Window {
@@ -121,7 +121,7 @@ const button =
   "inline-flex cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 const primary = `${button} bg-white text-neutral-950 hover:bg-neutral-200`;
 
-/** The aidevs.pt privacy panel: asks once, and reopens from "Cookie settings". */
+/** The privacy panel of arrumo.app and aidevs.pt: asks once, and reopens from "Cookie settings". */
 export function ConsentBanner() {
   const { locale = "en" } = useI18n();
   const text = textFor(locale);
@@ -190,7 +190,7 @@ export function ConsentBanner() {
       <p className="mt-2 text-sm text-neutral-300">
         {text.description}{" "}
         <a
-          href={localized(locale, text.policyPath)}
+          href={`${companyUrl}${localized(locale, text.policyPath)}`}
           className="underline underline-offset-2 hover:text-white"
         >
           {text.policy}

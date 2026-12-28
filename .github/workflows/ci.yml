@@ -27,10 +27,10 @@ jobs:
       - name: Check that every llms.txt link resolves
         run: |
           status=0
-          for f in out/*/tools/arrumo/llms.txt; do
-            for u in $(grep -o '](https://www.aidevs.pt/[^)]*)' "$f" | sed 's|](https://www.aidevs.pt/\(.*\))|\1|'); do
+          for f in out/*/llms.txt; do
+            for u in $(grep -o '](https://arrumo.app/[^)]*)' "$f" | sed 's|](https://arrumo.app/\(.*\))|\1|'); do
               case "$u" in
-                tools/arrumo/static/* | es/* | pt/*) p="out/$u" ;;
+                docs/static/* | es/* | pt/*) p="out/$u" ;;
                 *) p="out/en/$u" ;;
               esac
               [ -f "$p" ] || [ -f "$p.html" ] || { echo "Missing in $f: $u"; status=1; }
@@ -39,7 +39,7 @@ jobs:
           exit $status
       - name: Check that the sitemap and llms.txt list stable pages only
         run: |
-          if grep -l "/tools/arrumo/docs/beta" out/sitemap.xml out/*/tools/arrumo/llms.txt out/*/tools/arrumo/llms-full.txt; then
+          if grep -l "/docs/beta" out/sitemap.xml out/*/llms.txt out/*/llms-full.txt; then
             echo "Beta pages are listed in the files above"; exit 1
           fi
-          grep -q 'name="robots" content="noindex' out/en/tools/arrumo/docs/beta.html
+          grep -q 'name="robots" content="noindex' out/en/docs/beta.html

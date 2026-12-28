@@ -9,7 +9,7 @@ const isIndex = (file: string) => /(^|\/)llms(-full)?\.txt$/.test(file);
 
 export async function GET(
   _req: Request,
-  { params }: RouteContext<"/tools/arrumo/static/md/[...path]">,
+  { params }: RouteContext<"/docs/static/md/[...path]">,
 ) {
   const { path } = await params;
   const file = `/${path.join("/")}`;

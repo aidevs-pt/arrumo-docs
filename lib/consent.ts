@@ -1,5 +1,5 @@
-// The consent contract shared with aidevs.pt, which serves these docs: the same storage key,
-// events and Google consent mode defaults, so one choice covers the whole site.
+// The consent contract shared with the landing page of arrumo.app: the same storage key, events
+// and Google consent mode defaults, so one choice covers the whole site.
 export const CONSENT_STORAGE_KEY = "consent.v1";
 export const CONSENT_OPEN_EVENT = "open-cookie-settings";
 export const CONSENT_UPDATED_EVENT = "consent-updated";

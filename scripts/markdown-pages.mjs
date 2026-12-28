@@ -1,14 +1,14 @@
 // Puts each page's Markdown beside the page, so `…/docs/user/brand.md` answers with the Markdown of
 // `…/docs/user/brand`, and a language's docs home has `…/docs/index.md`. Each section's
 // `llms-full.txt` goes beside its pages too. The export renders the
-// Markdown under the static path (`/tools/arrumo/static/md/…`) because a page and a route can't
-// share a folder; aidevs.pt proxies `/tools/arrumo/docs/*` to `/en/tools/arrumo/docs/*` here.
+// Markdown under the static path (`/docs/static/md/…`) because a page and a route can't
+// share a folder; arrumo.app proxies `/docs/*` to `/en/docs/*` here.
 // Vercel deploys from `.next` and skips files added to `out`, so there `vercel.json` rewrites
 // the same addresses instead; this script serves any other static host.
 import { cpSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const rendered = "out/tools/arrumo/static/md";
+const rendered = "out/docs/static/md";
 const languages = ["en", "es", "pt"];
 
 function files(dir) {
@@ -25,7 +25,7 @@ if (!existsSync(rendered)) {
 
 let copied = 0;
 for (const file of files(rendered).filter((path) => /\.(md|txt)$/.test(path))) {
-  // `tools/arrumo/docs/user/brand.md` (English) or `pt/tools/arrumo/docs/user/brand.md`.
+  // `docs/user/brand.md` (English) or `pt/docs/user/brand.md`.
   const path = relative(rendered, file);
   const first = path.split("/", 1)[0];
   const lang = languages.includes(first) ? first : "en";
@@ -33,7 +33,7 @@ for (const file of files(rendered).filter((path) => /\.(md|txt)$/.test(path))) {
   const target = join(
     "out",
     lang,
-    within.replace(/^tools\/arrumo\/docs\.md$/, "tools/arrumo/docs/index.md"),
+    within.replace(/^docs\.md$/, "docs/index.md"),
   );
   cpSync(file, target);
   copied += 1;

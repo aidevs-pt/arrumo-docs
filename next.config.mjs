@@ -3,15 +3,15 @@ import { createMDX } from "fumadocs-mdx/next";
 const withMDX = createMDX();
 
 /**
- * Exported to the paths aidevs.pt serves: `<lang>/tools/arrumo/docs/…` for pages (aidevs.pt drops
- * the `en` prefix) and `/tools/arrumo/static/…` for everything else.
+ * Exported to the paths arrumo.app serves: `<lang>/docs/…` for pages (arrumo.app drops
+ * the `en` prefix) and `/docs/static/…` for everything else.
  * @type {import('next').NextConfig}
  */
 const config = {
   output: "export",
   reactStrictMode: true,
   trailingSlash: false,
-  assetPrefix: "/tools/arrumo/static",
+  assetPrefix: "/docs/static",
   images: { unoptimized: true },
 };
 

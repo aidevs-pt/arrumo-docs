@@ -3,6 +3,7 @@ import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import { i18n } from "./i18n";
 import {
   appName,
+  companyUrl,
   docsRoute,
   gitConfig,
   landingRoute,
@@ -40,7 +41,8 @@ export function baseOptions(lang: string): BaseLayoutProps {
       url: localized(lang, docsRoute),
     },
     links: [
-      // The landing page and the company site are other apps on aidevs.pt: full page loads.
+      // The landing page is another app on arrumo.app and the company has its own site: full page
+      // loads.
       {
         type: "main",
         text: text.landing,
@@ -50,7 +52,7 @@ export function baseOptions(lang: string): BaseLayoutProps {
       {
         type: "main",
         text: text.company,
-        url: localized(lang, "/"),
+        url: `${companyUrl}${localized(lang, "/")}`,
         external: true,
       },
     ],
